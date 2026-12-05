@@ -65,6 +65,7 @@ K.AOB_CROW_MARK = "66 83 7E C4 02 75 ? 83 3E 04 7D"
 K.CROW_MARK_IN_USE = 0x3C
 K.TREE_CROW = 0x50
 K.CROW_TOOL, K.GULL_TOOL = 224, 225
+K.BIRD_COUNT_FRAMES = 30                  -- the crow and seagull numbers are counted again this often
 -- deleteAllSeagulls (VAN 0x404A70): `cmp word [eax + state], 2 / cmp word [eax + kind], 0x1D /
 -- push ecx / mov ecx, entityState / call deleteEntity`, entity count at +0x42.
 K.AOB_DELETE_GULLS = "B9 01 00 00 00 56 89 0D ? ? ? ? BE 02 00 00 00 8B C1 69 C0 E8 00 00 00 66 39 B0 ? ? ? ? "

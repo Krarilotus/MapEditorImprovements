@@ -58,6 +58,21 @@ heights_tool_options: Controles del pincel de altura
 heights_tool_options_tooltip: Elige una herramienta de Alturas para ajustar rango, fuerza, protección del terreno y rocas sobre el menú.
 heights_invert_key: Mantener para invertir Igualar
 heights_invert_key_tooltip: Con Igualar seleccionado, mantén pulsada esta tecla para volver rugoso el terreno y suéltala para volver a alisarlo.
+heights_absolute: 'Alturas fijas y predefinidas'
+heights_absolute_tooltip: 'Elige Altura mínima, Altura máxima o una meseta para fijar su altura (0-255) encima del menú, o marca Sumar altura para elevar el terreno esa cantidad. Diez alturas predefinidas funcionan como Altura mínima.'
+heights_presets: 'Alturas predefinidas'
+heights_presets_tooltip: 'La altura de cada predefinida y si se suma a la del terreno en su lugar. Asígnales teclas en Custom Hotkeys.'
+heights_preset_1: 'Altura predefinida 1'
+heights_preset_2: 'Altura predefinida 2'
+heights_preset_3: 'Altura predefinida 3'
+heights_preset_4: 'Altura predefinida 4'
+heights_preset_5: 'Altura predefinida 5'
+heights_preset_6: 'Altura predefinida 6'
+heights_preset_7: 'Altura predefinida 7'
+heights_preset_8: 'Altura predefinida 8'
+heights_preset_9: 'Altura predefinida 9'
+heights_preset_10: 'Altura predefinida 10'
+heights_preset_add: 'Sumar a la altura del terreno'
 castle_building_counts: Contadores de edificios sobre el minimapa
 castle_building_counts_tooltip: Lee los contadores de edificios sobre el minimapa en modo Castillo. El texto flotante se aparta por defecto.
 castle_tower_ruins: Ruinas de torres

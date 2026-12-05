@@ -27,7 +27,7 @@ local DEFAULTS = {
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false },
-  heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl" },
+  heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
     grid_colour = "white", rotation_lines = false, rotation_colour = "cyan", mine_boxes = false, mine_colour = "red",
     mine_size = 4 },
@@ -132,6 +132,11 @@ K.ROCK_PICTURES = { 0x04, { 0x8B, 0x04, 0x85 } }   -- in getRandomRockImageOffse
 K.ROCK_GM = { 0xA5, { 0x66, 0x8B, 0x14, 0x95 } }    -- in createRock: the gm per rock type
 K.ROCK_VARIANTS = 4
 K.EXTRA_VARIANT = 4
+K.RANDOM_ROCK_LOCK = K.EXTRA_VARIANT + 2   -- the variant panel's Random entry (lock value and item)
+K.RANDOM_ROCK_LABEL = "Random"
+-- ClickPlaceRockOrTree: `mov ecx,TileMapState / call placeRock / ret / mov ecx,[x] / push eax / mov eax,[y]`
+K.AOB_ROCK_ATTEMPT = "B9 ? ? ? ? E8 ? ? ? ? C3 8B 0D ? ? ? ? 50 A1"
+K.ROCK_ATTEMPT = { site = 5, size = 6, tileMap = 1 }
 K.EXTRA_ID = 16
 K.TILE_DIAMOND = { 2, 6, 10, 14, 18, 22, 26, 30, 30, 26, 22, 18, 14, 10, 6, 2 }
 K.TILE_DIAMOND_BYTES = 512
@@ -987,6 +992,29 @@ K.HEIGHT_PANEL = { gap = 14, slider = 112, rangeSlider = 256, sliderHeight = 10,
 -- The height range of raise, lower and equalize (the game's: 8 .. 128 for raise and lower, 8 ..
 -- 156 for equalize), Snap to range, Invert and the ignore boxes.
 K.HEIGHT_RANGE_DEFAULT = { 8, 156 }
+-- Set heights (feature 51): min and max height, the mid and high plateau, and 10 presets that
+-- work like min height. Each has a height 0-255 and an Add box (the height is added to the
+-- ground's, wrapping past 255, once a tile per stroke). Slots, from 0: min, max, mid, high, then
+-- the presets (PRESET holds the chosen preset's slot while min height is the tool, else 0).
+K.MID_PLATEAU_TOOL, K.HIGH_PLATEAU_TOOL = 47, 48
+K.SET_HEIGHT_SLOTS = { [21] = 0, [22] = 1, [47] = 2, [48] = 3 }
+K.SET_HEIGHT_DEFAULTS = { 8, 156, 80, 130 }
+K.HEIGHT_PRESETS, K.FIRST_PRESET_SLOT = 10, 4
+K.PRESET_DEFAULTS = { 20, 40, 60, 80, 100, 120, 140, 160, 180, 200 }
+K.SET_HEIGHT_SLOT_COUNT = K.FIRST_PRESET_SLOT + K.HEIGHT_PRESETS
+-- useTerrainHeightBrush: `add byte [HEIGHT],1 / test ax,ax / jne max / mov byte [HEIGHT],8` (min)
+-- and `cmp ax,1 / jne / mov byte [HEIGHT],0x9C / or dword [LOGIC],0x8000` (max), then the clamp
+-- to 8 .. 156 `cmp byte [HEIGHT],8 / jae / mov .. / cmp byte [HEIGHT],0x9C / jbe / mov ..` before
+-- `mov al,[HEIGHT]`; createPlateau `cmp eax,4 / jne / mov byte [HEIGHT],0x50 / jmp / cmp eax,8 /
+-- jne / mov byte [HEIGHT],0x82` before `mov dl,[HEIGHT]` (eax is the plateau look afterwards).
+K.AOB_MIN_WRITE = "80 84 2F ? ? ? ? 01 66 85 C0 0F 85 ? ? ? ? C6 84 2F ? ? ? ? 08"
+K.MIN_WRITE = { site = 17, size = 8, height = 3 }
+K.AOB_MAX_WRITE = "66 3D 01 00 75 18 C6 84 2F ? ? ? ? 9C 81 8C AF"
+K.MAX_WRITE = { site = 6, size = 8 }
+K.AOB_HEIGHT_CLAMP = "80 BC 2F ? ? ? ? 08 73 08 C6 84 2F ? ? ? ? 08 80 BC 2F ? ? ? ? 9C 76 08 C6 84 2F ? ? ? ? 9C 8A 84 2F"
+K.HEIGHT_CLAMP = { size = 8, lowest = 7, done = 0x24 }
+K.AOB_PLATEAU_HEIGHT = "83 F8 04 75 0A C6 84 2F ? ? ? ? 50 EB 0D 83 F8 08 75 08 C6 84 2F ? ? ? ? 82 8A 94 2F"
+K.PLATEAU_HEIGHT = { size = 0x1C, mid = 4, high = 8 }
 K.LEFT_BUTTON = 1                        -- VK_LBUTTON, for following a slider
 K.WATER_FLAGS = 0x60304001               -- sea, river, ford, marsh, planned or dug moat
 K.FARMLAND_LOOKS = 0x91                  -- scrub, oasis grass, thick scrub

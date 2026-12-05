@@ -58,6 +58,21 @@ heights_tool_options: Höhenpinsel-Regler
 heights_tool_options_tooltip: Wähle ein Höhenwerkzeug, um Pinselbereich, Stärke, Geländeschutz und Felsenbehandlung über dem Menü einzustellen.
 heights_invert_key: „Ebnen“ per Tastendruck umkehren
 heights_invert_key_tooltip: Wähle „Ebnen“. Halte die Taste gedrückt, um den Boden aufzurauen, und lass sie los, um wieder zu glätten.
+heights_absolute: 'Höhen festlegen und Vorgaben'
+heights_absolute_tooltip: 'Wähle Mindesthöhe, Maximalhöhe oder ein Plateau, um über dem Menü die Höhe (0-255) einzustellen, oder hake „Höhe addieren“ an, um den Boden um diesen Wert anzuheben. Zehn Vorgaben wirken wie die Mindesthöhe.'
+heights_presets: 'Höhenvorgaben'
+heights_presets_tooltip: 'Die Höhe jeder Vorgabe und ob sie stattdessen zur Bodenhöhe addiert wird. Tasten dafür vergibst du in Custom Hotkeys.'
+heights_preset_1: 'Höhe von Vorgabe 1'
+heights_preset_2: 'Höhe von Vorgabe 2'
+heights_preset_3: 'Höhe von Vorgabe 3'
+heights_preset_4: 'Höhe von Vorgabe 4'
+heights_preset_5: 'Höhe von Vorgabe 5'
+heights_preset_6: 'Höhe von Vorgabe 6'
+heights_preset_7: 'Höhe von Vorgabe 7'
+heights_preset_8: 'Höhe von Vorgabe 8'
+heights_preset_9: 'Höhe von Vorgabe 9'
+heights_preset_10: 'Höhe von Vorgabe 10'
+heights_preset_add: 'Zur Bodenhöhe addieren'
 castle_building_counts: Gebäudezähler über der Minikarte
 castle_building_counts_tooltip: Lies die Gebäudezahlen im Burgmodus über der Minikarte ab. Hinweise unter dem Mauszeiger weichen standardmäßig zur Seite aus.
 castle_tower_ruins: Turmruinen

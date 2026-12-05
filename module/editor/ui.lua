@@ -217,6 +217,15 @@ local function makeRockEntries(G, O, data, panel, rockPicture)
       list[#list + 1] = { item = panel.rocks[K.EXTRA_VARIANT + 1], picture = picture,
         param = K.EXTRA_VARIANT + 1, chosen = lock == K.EXTRA_VARIANT + 1 }
     end
+    -- Random: shows the variant it places next.
+    if data.rockPlaced ~= nil then
+      local next = rd32(data.rockRandom) % K.ROCK_VARIANTS
+      local base = rd32(G.rockBases + (size * K.ROCK_VARIANTS + next) * 4)
+      local picture = rockPicture(size + 1, base, rotation)
+      if picture == nil then return {} end
+      list[#list + 1] = { item = panel.rocks[K.RANDOM_ROCK_LOCK], picture = picture, label = K.RANDOM_ROCK_LABEL,
+        param = K.RANDOM_ROCK_LOCK, chosen = lock == K.RANDOM_ROCK_LOCK }
+    end
     return list
   end
 end

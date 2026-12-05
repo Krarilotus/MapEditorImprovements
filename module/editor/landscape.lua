@@ -147,9 +147,10 @@ local function enableSignpost(self)
   core.writeCode(site, { K.JMP_SHORT })
 end
 
--- The editor's random mode turns after each rock placement instead of on a timer.
-local function enableRandomPreview(self)
-  local site = scanUnique(K.AOB_RANDOM_ROCK, "the random rock button") + K.RANDOM_ROCK_MODE
+-- The editor's random mode turns after each rock placement instead of on a timer (randomMode);
+-- the rocks placed are counted either way (the variant panel's Random entry reads the count).
+local function enableRandomPreview(self, randomMode)
+  local site = randomMode and (scanUnique(K.AOB_RANDOM_ROCK, "the random rock button") + K.RANDOM_ROCK_MODE) or nil
   local turn = scanUnique(K.AOB_ROCK_TURN, "placeRock's rotation")
   local gameMode = C.gameModeOf()
   if rd32(turn + 2) ~= K.TILE_MAP.rotation then
@@ -160,11 +161,12 @@ local function enableRandomPreview(self)
     GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, ROTATION = K.TILE_MAP.rotation,
     MODE = K.TILE_MAP.mode, TURN_MODE = K.ROCK_TURN_MODE, BACK = turn + 6, PLACED = placed,
   })
-  local mode = core.allocateAssembly(templates.randomRockMode, {
-    MODE = rd32(site + 2), TURN_MODE = K.ROCK_TURN_MODE, BACK = site + K.RANDOM_ROCK_MODE_SIZE,
-  })
   patchJump(self, turn, 6, stub)
-  patchJump(self, site, K.RANDOM_ROCK_MODE_SIZE, mode)
+  if randomMode then
+    patchJump(self, site, K.RANDOM_ROCK_MODE_SIZE, core.allocateAssembly(templates.randomRockMode, {
+      MODE = rd32(site + 2), TURN_MODE = K.ROCK_TURN_MODE, BACK = site + K.RANDOM_ROCK_MODE_SIZE,
+    }))
+  end
   return placed
 end
 

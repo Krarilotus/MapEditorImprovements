@@ -58,6 +58,21 @@ heights_tool_options: Yükseklik fırçası kontrolleri
 heights_tool_options_tooltip: Menü üstünde fırça aralığı, gücü, arazi koruması ve kaya işlemesini ayarlamak için bir Yükseklikler aracı seçin.
 heights_invert_key: Düzleştirmeyi ters çevirmek için basılı tut
 heights_invert_key_tooltip: Düzleştir seçiliyken zemini pürüzlü yapmak için bu tuşu basılı tutun; tekrar düzleştirmek için bırakın.
+heights_absolute: 'Belirli yükseklikler ve ön ayarlar'
+heights_absolute_tooltip: 'Menünün üstünde yüksekliğini (0-255) ayarlamak için En Düşük Yükseklik, En Yüksek Yükseklik veya bir plato seçin; zemini bu kadar yükseltmek için Yükseklik ekle kutusunu işaretleyin. On ön ayar En Düşük Yükseklik gibi çalışır.'
+heights_presets: 'Yükseklik ön ayarları'
+heights_presets_tooltip: 'Her ön ayarın yüksekliği ve bunun yerine zemine eklenip eklenmeyeceği. Tuşları Custom Hotkeys içinde atayın.'
+heights_preset_1: '1. ön ayar yüksekliği'
+heights_preset_2: '2. ön ayar yüksekliği'
+heights_preset_3: '3. ön ayar yüksekliği'
+heights_preset_4: '4. ön ayar yüksekliği'
+heights_preset_5: '5. ön ayar yüksekliği'
+heights_preset_6: '6. ön ayar yüksekliği'
+heights_preset_7: '7. ön ayar yüksekliği'
+heights_preset_8: '8. ön ayar yüksekliği'
+heights_preset_9: '9. ön ayar yüksekliği'
+heights_preset_10: '10. ön ayar yüksekliği'
+heights_preset_add: 'Zemin yüksekliğine ekle'
 castle_building_counts: Mini harita üzerinde bina sayaçları
 castle_building_counts_tooltip: Kale modunda mini harita üzerindeki bina sayılarını görün. Üzerine gelme metni varsayılan olarak kenara çekilir.
 castle_tower_ruins: Kule yıkıntıları

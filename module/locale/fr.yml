@@ -58,6 +58,21 @@ heights_tool_options: Réglages du pinceau de relief
 heights_tool_options_tooltip: Choisissez un outil de Reliefs pour régler portée, force, protection du terrain et gestion des rochers au-dessus du menu.
 heights_invert_key: Maintenir pour inverser Égaliser
 heights_invert_key_tooltip: Avec Égaliser actif, maintenez cette touche pour rendre le sol irrégulier et relâchez pour lisser.
+heights_absolute: 'Hauteurs fixes et préréglages'
+heights_absolute_tooltip: 'Choisissez Hauteur min., Hauteur max. ou un plateau pour régler sa hauteur (0-255) au-dessus du menu, ou cochez Ajouter la hauteur pour élever le sol d''autant. Dix préréglages fonctionnent comme Hauteur min.'
+heights_presets: 'Préréglages de hauteur'
+heights_presets_tooltip: 'La hauteur de chaque préréglage, et s''il s''ajoute plutôt à celle du sol. Attribuez-leur des touches dans Custom Hotkeys.'
+heights_preset_1: 'Hauteur du préréglage 1'
+heights_preset_2: 'Hauteur du préréglage 2'
+heights_preset_3: 'Hauteur du préréglage 3'
+heights_preset_4: 'Hauteur du préréglage 4'
+heights_preset_5: 'Hauteur du préréglage 5'
+heights_preset_6: 'Hauteur du préréglage 6'
+heights_preset_7: 'Hauteur du préréglage 7'
+heights_preset_8: 'Hauteur du préréglage 8'
+heights_preset_9: 'Hauteur du préréglage 9'
+heights_preset_10: 'Hauteur du préréglage 10'
+heights_preset_add: 'Ajouter à la hauteur du sol'
 castle_building_counts: Compteurs de bâtiments au-dessus de la minicarte
 castle_building_counts_tooltip: Affiche le nombre de bâtiments au-dessus de la minicarte en mode Château. L’infobulle s’écarte par défaut.
 castle_tower_ruins: Ruines de tours

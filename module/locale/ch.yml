@@ -58,6 +58,21 @@ heights_tool_options: 高度画笔控件
 heights_tool_options_tooltip: 选择任一“高度”工具，在菜单上方调节画笔范围、强度、地形保护与岩石处理。
 heights_invert_key: 按住以反转“平滑”工具
 heights_invert_key_tooltip: 选中“平滑”时，按住此键可使地面变崎岖，松开即恢复平滑。
+heights_absolute: '设定高度与预设'
+heights_absolute_tooltip: '选择最低高度、最高高度或高原，可在菜单上方设定其高度（0-255）；勾选“增加高度”则把地面抬高该数值。十个预设的用法与最低高度相同。'
+heights_presets: '高度预设'
+heights_presets_tooltip: '每个预设的高度，以及是否改为叠加到地面高度上。可在 Custom Hotkeys 中为它们绑定按键。'
+heights_preset_1: '预设 1 的高度'
+heights_preset_2: '预设 2 的高度'
+heights_preset_3: '预设 3 的高度'
+heights_preset_4: '预设 4 的高度'
+heights_preset_5: '预设 5 的高度'
+heights_preset_6: '预设 6 的高度'
+heights_preset_7: '预设 7 的高度'
+heights_preset_8: '预设 8 的高度'
+heights_preset_9: '预设 9 的高度'
+heights_preset_10: '预设 10 的高度'
+heights_preset_add: '叠加到地面高度'
 castle_building_counts: 在小地图上方显示建筑数量
 castle_building_counts_tooltip: 在城堡模式的小地图上方查看建筑数量；悬停提示默认移至一旁。
 castle_tower_ruins: 塔楼废墟

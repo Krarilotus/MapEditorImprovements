@@ -377,6 +377,201 @@ options:
           text: '{{key_f11}}'
         - name: f12
           text: '{{key_f12}}'
+  - url: map-editor-improvements.heights.absolute
+    name: map-editor-improvements-heights-absolute
+    text: '{{heights_absolute_tooltip}}'
+    enabled: map-editor-improvements.heights.tool_options == true
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{heights_absolute}}'
+  - name: map-editor-improvements-heights-presets
+    display: GroupBox
+    hasHeader: true
+    header: '{{heights_presets}}'
+    text: '{{heights_presets_tooltip}}'
+    children:
+    - url: map-editor-improvements.heights.preset_1_height
+      name: map-editor-improvements-heights-preset-1-height
+      text: '{{heights_preset_1}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 20
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_1_add
+      name: map-editor-improvements-heights-preset-1-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_2_height
+      name: map-editor-improvements-heights-preset-2-height
+      text: '{{heights_preset_2}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 40
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_2_add
+      name: map-editor-improvements-heights-preset-2-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_3_height
+      name: map-editor-improvements-heights-preset-3-height
+      text: '{{heights_preset_3}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 60
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_3_add
+      name: map-editor-improvements-heights-preset-3-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_4_height
+      name: map-editor-improvements-heights-preset-4-height
+      text: '{{heights_preset_4}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 80
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_4_add
+      name: map-editor-improvements-heights-preset-4-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_5_height
+      name: map-editor-improvements-heights-preset-5-height
+      text: '{{heights_preset_5}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 100
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_5_add
+      name: map-editor-improvements-heights-preset-5-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_6_height
+      name: map-editor-improvements-heights-preset-6-height
+      text: '{{heights_preset_6}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 120
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_6_add
+      name: map-editor-improvements-heights-preset-6-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_7_height
+      name: map-editor-improvements-heights-preset-7-height
+      text: '{{heights_preset_7}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 140
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_7_add
+      name: map-editor-improvements-heights-preset-7-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_8_height
+      name: map-editor-improvements-heights-preset-8-height
+      text: '{{heights_preset_8}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 160
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_8_add
+      name: map-editor-improvements-heights-preset-8-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_9_height
+      name: map-editor-improvements-heights-preset-9-height
+      text: '{{heights_preset_9}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 180
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_9_add
+      name: map-editor-improvements-heights-preset-9-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
+    - url: map-editor-improvements.heights.preset_10_height
+      name: map-editor-improvements-heights-preset-10-height
+      text: '{{heights_preset_10}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Number
+      contents:
+        value: 200
+        min: 0
+        max: 255
+        step: 1
+    - url: map-editor-improvements.heights.preset_10_add
+      name: map-editor-improvements-heights-preset-10-add
+      text: '{{heights_preset_add}}'
+      enabled: map-editor-improvements.heights.absolute == true
+      display: Switch
+      contents:
+        type: boolean
+        value: false
 - display: GroupBox
   category:
   - '{{qol}}'

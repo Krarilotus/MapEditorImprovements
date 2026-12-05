@@ -232,8 +232,9 @@ local function enable(self, config)
     end
   end
   local rockPlaced
-  if setting(config, "rocks", "random_preview") == true then
-    local ok, result = pcall(enableRandomPreview, self)
+  local randomMode = setting(config, "rocks", "random_preview") == true
+  if randomMode or variants then
+    local ok, result = pcall(enableRandomPreview, self, randomMode)
     if ok then rockPlaced = result
     else
       log(ERROR, "Random rock rotation previews are off.")
@@ -264,6 +265,7 @@ local function enable(self, config)
     foamOnSea = setting(config, "water", "foam_on_sea") == true,
     maxHeight = setting(config, "heights", "max_height") == true,
     heightTools = setting(config, "heights", "tool_options") == true,
+    setHeights = setting(config, "heights", "tool_options") == true and C.setHeightSettings(config.heights) or nil,
     lostRocks = setting(config, "rocks", "remove_lost") == true,
     invertKey = invertKey,
     textureMask = setting(config, "textures", "mask") == true,

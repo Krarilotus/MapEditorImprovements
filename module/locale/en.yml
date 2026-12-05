@@ -58,6 +58,21 @@ heights_tool_options: Height brush controls
 heights_tool_options_tooltip: Choose a Heights tool to adjust brush range, strength, terrain protection and rock handling above the menu.
 heights_invert_key: Hold to reverse Equalize
 heights_invert_key_tooltip: With Equalize selected, hold this key to roughen the ground and release it to smooth again.
+heights_absolute: 'Set heights and presets'
+heights_absolute_tooltip: 'Choose Min Height, Max Height or a plateau to set its height (0-255) above the menu, or tick Add height to raise the ground by it. Ten presets work like Min Height.'
+heights_presets: 'Height presets'
+heights_presets_tooltip: 'Each preset''s height, and whether it adds to the ground instead. Bind keys to them in Custom Hotkeys.'
+heights_preset_1: 'Preset 1 height'
+heights_preset_2: 'Preset 2 height'
+heights_preset_3: 'Preset 3 height'
+heights_preset_4: 'Preset 4 height'
+heights_preset_5: 'Preset 5 height'
+heights_preset_6: 'Preset 6 height'
+heights_preset_7: 'Preset 7 height'
+heights_preset_8: 'Preset 8 height'
+heights_preset_9: 'Preset 9 height'
+heights_preset_10: 'Preset 10 height'
+heights_preset_add: 'Add to the ground''s height'
 castle_building_counts: Building counts above the minimap
 castle_building_counts_tooltip: Read building counts above the minimap in Castle mode. Hover text moves aside by default.
 castle_tower_ruins: Tower ruins

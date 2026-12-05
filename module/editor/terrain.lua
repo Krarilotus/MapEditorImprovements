@@ -74,12 +74,49 @@ function C.heightWords()
       records = core.allocate(K.ROCK_RECORDS * 8, true), strength = {}, open = false,
       rangeMin = word(K.HEIGHT_RANGE_DEFAULT[1]), rangeMax = word(K.HEIGHT_RANGE_DEFAULT[2]), snap = word(1),
       invert = word(), ignoreWater = word(), ignoreFarmland = word(), seed = word(0x2F6B1D),
+      -- set heights (feature 51): heights then Add boxes per slot, live and their defaults
+      setHeights = core.allocate(8 * K.SET_HEIGHT_SLOT_COUNT, true),
+      setDefaults = core.allocate(8 * K.SET_HEIGHT_SLOT_COUNT, true),
+      setOn = word(), preset = word(), skipClamp = word(), generation = word(1), wasHeld = word(),
+      stamps = core.allocate(K.MAP_TILES, true), setEnabled = false,
     }
+    H.setAdds = H.setHeights + 4 * K.SET_HEIGHT_SLOT_COUNT
+    for slot, height in ipairs(K.SET_HEIGHT_DEFAULTS) do
+      wr32(H.setHeights + (slot - 1) * 4, height)
+      wr32(H.setDefaults + (slot - 1) * 4, height)
+    end
     for tool, value in pairs(K.STRENGTH_DEFAULTS) do H.strength[tool] = value end
     wr32(H.divisor, K.STRENGTH_SUM - H.strength[K.EQUALIZE_TOOL])
     C.heightState = H
   end
   return C.heightState
+end
+
+-- The set heights' presets from the module's settings (heights.preset_N_height 0-255 and
+-- heights.preset_N_add), or nil with set heights off.
+function C.setHeightSettings(section)
+  if type(section) ~= "table" or section.absolute ~= true then return nil end
+  local presets = {}
+  for i = 1, K.HEIGHT_PRESETS do
+    local height = section["preset_" .. i .. "_height"]
+    if type(height) ~= "number" or height ~= height or height < 0 or height > 0xFF then
+      if height ~= nil then
+        log(WARNING, string.format("%s: heights.preset_%d_height should be 0 - 255, using %d", MODULE_NAME, i,
+          K.PRESET_DEFAULTS[i]))
+      end
+      height = K.PRESET_DEFAULTS[i]
+    end
+    presets[i] = { height = math.floor(height), add = section["preset_" .. i .. "_add"] == true }
+  end
+  return presets
+end
+
+-- The set height slot the chosen tool uses (the chosen preset with min height), or nil.
+function C.setHeightSlot(G, H)
+  if not H.setEnabled then return nil end
+  local slot = K.SET_HEIGHT_SLOTS[rd32(G.subtype)]
+  if slot == 0 and rd32(H.preset) ~= 0 then slot = rd32(H.preset) end
+  return slot
 end
 
 -- The chosen strength into the game: the raise and lower commands' amounts (code immediates)
@@ -92,13 +129,14 @@ end
 
 -- The items the heights menu gets, in the order they are inserted at the end of its tab.
 K.HEIGHT_PANEL_ITEMS = { "heightReset", "heightBreak", "heightWater", "heightFarmland", "heightSnap", "heightInvert",
-  "heightRange", "heightStrength", "heightMode", "heightRangeReset" }
+  "heightRange", "heightStrength", "heightMode", "heightRangeReset", "heightSetAdd", "heightSetValue", "heightSetReset" }
 function C.heightItems(O)
   local list = {}
   if O.maxHeight then list[#list + 1] = "maxHeight" end
   if O.heightTools then
     for _, kind in ipairs(K.HEIGHT_PANEL_ITEMS) do list[#list + 1] = kind end
     for i = 1, #K.ROCK_MODES do list[#list + 1] = "heightOption" .. i end
+    for i = 1, K.HEIGHT_PRESETS do list[#list + 1] = "heightPreset" .. i end
     list[#list + 1] = "heightPanel"
   end
   return list
@@ -250,6 +288,7 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
     { item = items.farmland, word = H.ignoreFarmland, label = "Ignore farmland" },
     { item = items.snap, word = H.snap, label = "Snap to range" },
     { item = items.invert, word = H.invert, label = "Invert" },
+    { item = items.setAdd, word = H.setAdds, label = "Add height" },     -- word: the chosen slot's
   }
   local byItem = {}
   for _, check in ipairs(checks) do byItem[check.item] = check end
@@ -268,7 +307,10 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
       return
     end
     local tool = rd32(G.subtype)
-    if H.drag == "strength" then
+    if H.drag == "value" then
+      local slot = C.setHeightSlot(G, H)
+      if slot ~= nil then wr32(H.setHeights + slot * 4, valueAt(items.setValue, 0, 0xFF)) end
+    elseif H.drag == "strength" then
       if H.strength[tool] == nil then return end
       local value = valueAt(items.strength, 1, K.STRENGTH_MOST)
       if value ~= H.strength[tool] then
@@ -303,6 +345,22 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
       rows[#rows + 1] = { { item = items.range, slider = "range" },
         { item = items.rangeReset, button = true, label = "Reset" } }
     end
+    -- set heights: Add height, the height (a pixel per height) and its Reset; above, the presets
+    local slot = C.setHeightSlot(G, H)
+    local setValue = slot ~= nil and rd32(H.setHeights + slot * 4) or 0
+    if slot ~= nil then
+      checks[7].word = H.setAdds + slot * 4
+      rows[#rows + 1] = { checks[7], { item = items.setValue, slider = "value" },
+        { item = items.setReset, button = true, label = "Reset" } }
+      local row = {}
+      for i = 1, K.HEIGHT_PRESETS do
+        local at = K.FIRST_PRESET_SLOT + i - 1
+        row[i] = { item = items.presets[i], button = true, preset = at,
+          label = string.format("%s%d", rd32(H.setAdds + at * 4) ~= 0 and "+" or "", rd32(H.setHeights + at * 4)) }
+      end
+      rows[#rows + 1] = row
+    end
+    local activePreset = tool == K.MIN_HEIGHT_TOOL and rd32(H.preset) or -1
     rows[#rows + 1] = { { item = items.mode, list = true } }
     local modeWidth = 0
     for _, entry in ipairs(K.ROCK_MODES) do modeWidth = math.max(modeWidth, width(entry[2])) end
@@ -317,6 +375,9 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
         elseif element.slider == "range" then
           element.label, element.track = rangeLabel, P.rangeSlider
           element.width = width("Height range 255 - 255") + TOOLTIP_PADDING + P.rangeSlider
+        elseif element.slider == "value" then
+          element.label, element.track = string.format("Height %d", setValue), P.rangeSlider
+          element.width = width("Height 255") + TOOLTIP_PADDING + P.rangeSlider
         elseif element.button then
           element.width = width(element.label) + 2 * TOOLTIP_PADDING
         elseif element.slider == "strength" then
@@ -377,9 +438,13 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
     for _, row in ipairs(rows) do
       for _, element in ipairs(row) do
         local address = element.item
-        if element.track == nil and rd16(address + ITEM_HOVERED) ~= 0 then
+        local chosen = element.preset ~= nil and element.preset == activePreset
+        if element.track == nil and (rd16(address + ITEM_HOVERED) ~= 0 or chosen) then
           local l, t = offsetX + rd32(address + ITEM_X), offsetY + rd32(address + ITEM_Y)
           roundedBox(G.pencil, l, t, l + rd32(address + ITEM_WIDTH), t + rd32(address + ITEM_HEIGHT), BOX_BLEND)
+          if chosen then
+            roundedBox(G.pencil, l, t, l + rd32(address + ITEM_WIDTH), t + rd32(address + ITEM_HEIGHT), BOX_BLEND)
+          end
         end
         if element.list then
           local headX = offsetX + element.x + width(listLabel) + TOOLTIP_PADDING
@@ -392,7 +457,11 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
           local middle = offsetY + row.y + box // 2
           local t, b = middle - P.sliderHeight // 2, middle + P.sliderHeight // 2
           roundedBox(G.pencil, l, t, l + element.track, b, BOX_BLEND)
-          if element.slider == "strength" then
+          if element.slider == "value" then
+            local filled = l + (element.track * setValue) // 0xFF
+            colourBox(G.pencil, l, middle - 1, filled, middle + 1, white)
+            colourBox(G.pencil, filled - 2, t - 3, filled + 2, b + 3, white)
+          elseif element.slider == "strength" then
             local filled = l + (element.track * strength) // K.STRENGTH_MOST
             colourBox(G.pencil, l, middle - 1, filled, middle + 1, white)
             colourBox(G.pencil, filled - 2, t - 3, filled + 2, b + 3, white)
@@ -495,11 +564,36 @@ function C.heightsMenu(M)
       strength = added.heightStrength, water = added.heightWater, farmland = added.heightFarmland,
       rangeReset = added.heightRangeReset,
       snap = added.heightSnap, invert = added.heightInvert, range = added.heightRange, options = {},
+      setAdd = added.heightSetAdd, setValue = added.heightSetValue, setReset = added.heightSetReset, presets = {},
     }
     for i = 1, #K.ROCK_MODES do items.options[i] = added["heightOption" .. i] end
+    for i = 1, K.HEIGHT_PRESETS do items.presets[i] = added["heightPreset" .. i] end
     items.all = {}
     for _, kind in ipairs(K.HEIGHT_PANEL_ITEMS) do items.all[#items.all + 1] = added[kind] end
     for _, address in ipairs(items.options) do items.all[#items.all + 1] = address end
+    for _, address in ipairs(items.presets) do items.all[#items.all + 1] = address end
+    -- Set heights: the presets' heights and Add boxes from the settings, kept as their defaults.
+    if O.setHeights ~= nil then
+      H.setEnabled = true
+      wr32(H.setOn, 1)
+      for i, preset in ipairs(O.setHeights) do
+        local at = K.FIRST_PRESET_SLOT + i - 1
+        for _, base in ipairs({ H.setHeights, H.setDefaults }) do
+          wr32(base + at * 4, preset.height)
+          wr32(base + 4 * K.SET_HEIGHT_SLOT_COUNT + at * 4, preset.add and 1 or 0)
+        end
+      end
+    end
+    -- A preset chosen: min height with that preset's height (chosen again: plain min height).
+    local function choosePreset(i, toggle)
+      local at = K.FIRST_PRESET_SLOT + i - 1
+      if toggle and rd32(H.preset) == at and rd32(G.subtype) == K.MIN_HEIGHT_TOOL then
+        wr32(H.preset, 0)
+      else
+        wr32(G.subtype, K.MIN_HEIGHT_TOOL)
+        wr32(H.preset, at)
+      end
+    end
     local function button(address, fn, what)
       wr32(address + ITEM_TYPE, TYPE_CLICKABLE)
       wr32(address + ITEM_ACTION, C.luaPad(fn, what))
@@ -536,6 +630,25 @@ function C.heightsMenu(M)
       C.applyStrength(H)
       H.drag = "strength"
     end, "the strength slider")
+    button(items.setAdd, function()
+      local slot = C.setHeightSlot(G, H)
+      if slot ~= nil then flip(H.setAdds + slot * 4) end
+    end, "the Add height box")
+    button(items.setValue, function()
+      local slot = C.setHeightSlot(G, H)
+      if slot == nil then return end
+      wr32(H.setHeights + slot * 4, C.heightPanelValueAt(items.setValue, 0, 0xFF))
+      H.drag = "value"
+    end, "the height slider")
+    button(items.setReset, function()
+      local slot = C.setHeightSlot(G, H)
+      if slot ~= nil then wr32(H.setHeights + slot * 4, rd32(H.setDefaults + slot * 4)) end
+    end, "the height Reset button")
+    for i = 1, K.HEIGHT_PRESETS do
+      button(items.presets[i], function()
+        if H.setEnabled then choosePreset(i, true) end
+      end, "a height preset")
+    end
     button(items.rangeReset, function()
       wr32(H.rangeMin, K.HEIGHT_RANGE_DEFAULT[1])
       wr32(H.rangeMax, K.HEIGHT_RANGE_DEFAULT[2])
@@ -571,11 +684,34 @@ function C.heightsMenu(M)
     local settle = C.rockSettler(G, R, H)
     local key = O.invertKey ~= nil and keyCode(O.invertKey) or nil
     local invertHeld = actions.hold("equalize-invert")
+    -- The presets as Custom Hotkeys actions (unbound until the player binds them).
+    local hotkeys = H.setEnabled and actions.provider() or nil
+    if hotkeys ~= nil then
+      actions.heightPresets(hotkeys, K.HEIGHT_PRESETS, function(i)
+        if rd32(G.gameMode) ~= K.MAP_EDITOR or leftHeld() then return false end
+        choosePreset(i, false)
+        return true
+      end)
+    end
+    -- While a preset is chosen, a click on the min height button goes back to plain min height.
+    local minButton = M.button(K.MIN_HEIGHT_TOOL)
+    local leftBefore = false
     local tick = added.heightTick
     wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
     wr32(tick + ITEM_ACTION, C.assemble("heightTick", {
       COUNT = H.count, SUBTYPE = G.subtype, EQUALIZE_TOOL = K.EQUALIZE_TOOL,
+      SET_ON = H.setOn, CLICK_HELD = R.clickHeld, WAS_HELD = H.wasHeld, GENERATION = H.generation,
+      STAMPS = H.stamps, MAP_TILES = K.MAP_TILES, MIN_TOOL = K.MIN_HEIGHT_TOOL, PRESET = H.preset,
       PAD = C.luaPad(function()
+        if rd32(H.preset) ~= 0 then
+          local left = leftHeld()
+          if left and not leftBefore and rd16(minButton + ITEM_HOVERED) ~= 0 and rd16(minButton + ITEM_HIDDEN) == 0 then
+            wr32(H.preset, 0)
+          end
+          leftBefore = left
+        else
+          leftBefore = false
+        end
         if rd32(H.count) ~= 0 then settle() end
         local held = rd32(G.subtype) == K.EQUALIZE_TOOL and rd32(R.menuGuard) == -1
           and (invertHeld() or (key ~= nil and down(key)))
@@ -710,6 +846,15 @@ function C.patchHeightTools(self, G, data)
   local levelAverage = scan(K.AOB_LEVEL_AVERAGE, "the equalize tool's middle height") + K.LEVEL_AVERAGE.site
   local levelEqual = scan(K.AOB_LEVEL_EQUAL, "the equalize tool's step")
   local filter = C.heightFilter(G, data)
+  local setSites = nil
+  if H.setEnabled then
+    setSites = {
+      min = scan(K.AOB_MIN_WRITE, "min height's height") + K.MIN_WRITE.site,
+      max = scan(K.AOB_MAX_WRITE, "max height's height") + K.MAX_WRITE.site,
+      clamp = scan(K.AOB_HEIGHT_CLAMP, "the min and max height tools' limits"),
+      plateau = scan(K.AOB_PLATEAU_HEIGHT, "the plateau tools' heights"),
+    }
+  end
 
   -- Every stub first, so that a failure leaves the game's code as it is.
   local stubs = {}
@@ -766,6 +911,27 @@ function C.patchHeightTools(self, G, data)
     RESET = H.reset, DECORATION = rd32(minGround + K.MIN_DECORATION.decoration), ROCK_CHECK = check,
     AFTER_AND = minRock + K.MIN_ROCK.afterAnd, AND_SITE = minRock + K.MIN_ROCK.andSite,
   })
+  if setSites ~= nil then
+    local S = setSites
+    local function values(extra)
+      local all = { HEIGHTS = H.setHeights, ADDS = H.setAdds, GENERATION = H.generation, STAMPS = H.stamps,
+        RIVER_DEPTH = K.RIVER_DEPTH, RIVER = K.RIVER_TERRAIN, LOGIC = rd32(plateauAnd + K.PLATEAU_AND.logic),
+        HEIGHT = rd32(S.min + K.MIN_WRITE.height), PRESET = H.preset, SKIP_CLAMP = H.skipClamp }
+      for key, value in pairs(extra) do all[key] = value end
+      return all
+    end
+    stubs[#stubs + 1] = { S.min, K.MIN_WRITE.size, C.assemble("setHeightBrush", values({
+      SLOT = 0, BACK = S.min + K.MIN_WRITE.size })) }
+    stubs[#stubs + 1] = { S.max, K.MAX_WRITE.size, C.assemble("setHeightBrush", values({
+      SLOT = 1, BACK = S.max + K.MAX_WRITE.size })) }
+    local HC = K.HEIGHT_CLAMP
+    stubs[#stubs + 1] = { S.clamp, HC.size, C.assemble("setHeightClamp", values({
+      LOWEST = rd8(S.clamp + HC.lowest) & 0xFF, DONE = S.clamp + HC.done, BACK = S.clamp + HC.size })) }
+    local PH = K.PLATEAU_HEIGHT
+    stubs[#stubs + 1] = { S.plateau, PH.size, C.assemble("setHeightPlateau", values({
+      MID_LOOK = PH.mid, HIGH_LOOK = PH.high, MID_SLOT = K.SET_HEIGHT_SLOTS[K.MID_PLATEAU_TOOL],
+      HIGH_SLOT = K.SET_HEIGHT_SLOTS[K.HIGH_PLATEAU_TOOL], BACK = S.plateau + PH.size })) }
+  end
   for _, stub in ipairs(stubs) do C.patchJump(self, stub[1], stub[2], stub[3]) end
   -- Min height's `and byte [DECORATION],0xF3` goes: the rock patch resets the look when asked.
   self.saved = self.saved or {}

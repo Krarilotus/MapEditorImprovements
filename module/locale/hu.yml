@@ -58,6 +58,21 @@ heights_tool_options: Magasságecset vezérlői
 heights_tool_options_tooltip: Válassz egy Magasságok eszközt a tartomány, erősség, terepvédelem és sziklakezelés beállításához a menü felett.
 heights_invert_key: Lenyomva tartva megfordítja a Kiegyenlítést
 heights_invert_key_tooltip: A Kiegyenlítés eszköznél tartsd lenyomva ezt a billentyűt a terep érdesítéséhez, majd engedd fel, ha ismét simítani szeretnél.
+heights_absolute: 'Beállított magasságok és előbeállítások'
+heights_absolute_tooltip: 'Válaszd a Min. magasság, a Max. magasság vagy egy fennsík eszközt, hogy a menü fölött beállítsd a magasságát (0-255), vagy jelöld be a Magasság hozzáadása négyzetet, hogy ennyivel emeld a talajt. Tíz előbeállítás a Min. magassághoz hasonlóan működik.'
+heights_presets: 'Magasság-előbeállítások'
+heights_presets_tooltip: 'Az egyes előbeállítások magassága, és hogy inkább a talaj magasságához adódik-e. Billentyűket a Custom Hotkeys-ben rendelhetsz hozzájuk.'
+heights_preset_1: '1. előbeállítás magassága'
+heights_preset_2: '2. előbeállítás magassága'
+heights_preset_3: '3. előbeállítás magassága'
+heights_preset_4: '4. előbeállítás magassága'
+heights_preset_5: '5. előbeállítás magassága'
+heights_preset_6: '6. előbeállítás magassága'
+heights_preset_7: '7. előbeállítás magassága'
+heights_preset_8: '8. előbeállítás magassága'
+heights_preset_9: '9. előbeállítás magassága'
+heights_preset_10: '10. előbeállítás magassága'
+heights_preset_add: 'Hozzáadás a talaj magasságához'
 castle_building_counts: Épületszámlálók a minitérkép felett
 castle_building_counts_tooltip: Vár módban mutatja az épületszámlálókat a minitérkép felett. A lebegő szöveg alapértelmezésben félreáll.
 castle_tower_ruins: Toronyromok

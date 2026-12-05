@@ -18,12 +18,27 @@ local function patchRocks(self, G, data)
   local function rockId(site, size, tail)
     return core.allocateAssembly(templates.rockId .. tail .. "\njmp BACK\n", {
       ROCK_LOCK = data.rockLock, SIZE = G.chosenRockSize, VARIANT = G.rockVariant,
+      RANDOM_LOCK = K.RANDOM_ROCK_LOCK, RANDOM_VARIANT = data.rockRandom,
       EXTRA_VARIANT = K.EXTRA_VARIANT, EXTRA_ID = K.EXTRA_ID, PARAM3 = G.rockParam, MOUSE_Y = G.mouseTileY,
       BACK = site + size,
     })
   end
   patchJump(self, G.rockPlace, K.ROCK_PLACE.size, rockId(G.rockPlace, K.ROCK_PLACE.size, "mov [PARAM3],ecx"))
   patchJump(self, G.rockPreview, K.ROCK_PREVIEW.size, rockId(G.rockPreview, K.ROCK_PREVIEW.size, "mov edx,[MOUSE_Y]"))
+  -- the Random entry draws its next variant after every placement attempt
+  if data.rockPlaced ~= nil then
+    local found = memory.scanUnique(K.AOB_ROCK_ATTEMPT, "the rock placement command")
+    local A = K.ROCK_ATTEMPT
+    local site = found + A.site
+    expectBytes(site + 5, { 0xC3 }, "the rock placement command")
+    patchJump(self, site, A.size, core.allocateAssembly(templates.rockAttempt, {
+      PLACE_ROCK = readCallTarget(site, 0, "placeRock"), GAME_MODE = C.gameModeOf(), MAP_EDITOR = K.MAP_EDITOR,
+      CHOSEN_LOCK = data.rockLock, RANDOM_LOCK = K.RANDOM_ROCK_LOCK, PLACED = data.rockPlaced,
+      RANDOM_VARIANT = data.rockRandom, LAST = data.rockRandom + 4, SEEN = data.rockRandom + 8,
+      TILEMAP = rd32(found + A.tileMap), MODE = K.TILE_MAP.mode, ROTATION = K.TILE_MAP.rotation,
+      TURN_MODE = K.ROCK_TURN_MODE,
+    }))
+  end
 end
 
 -- With the invisible rocks check box on, placeRock gets rock 0 instead of a new rock.

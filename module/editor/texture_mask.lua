@@ -241,6 +241,7 @@ function C.patchFrame(self, G, data)
     GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR, RANGE_MIN = H.rangeMin, RANGE_MAX = H.rangeMax,
     DEFAULT_MIN = K.HEIGHT_RANGE_DEFAULT[1], DEFAULT_MAX = K.HEIGHT_RANGE_DEFAULT[2], SNAP = H.snap,
     INVERT = H.invert, IGNORE_WATER = H.ignoreWater, IGNORE_FARMLAND = H.ignoreFarmland, SUBTYPE = G.subtype,
+    SET_DEFAULTS = H.setDefaults, SET_VALUES = H.setHeights, SET_DWORDS = 2 * K.SET_HEIGHT_SLOT_COUNT, PRESET = H.preset,
     PLANT_TOOLS = K.PLANT_TOOLS, PLANTS = plants, PAD = pad,
     MENU_RENDER = data.treePreviewItem and data.treePreviewItem + ITEM_RENDER_TYPE or plants,
     RENDER_NONE = layout.RENDER_NONE,

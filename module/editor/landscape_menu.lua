@@ -143,7 +143,10 @@ local function buildTable(G, O, bins)
     insert(animalsEnd, "herdCheck")
     insert(animalsEnd, "herdPanel")
   end
-  if O.counts then insert(animalsEnd, "numbers" .. ANIMALS) end
+  if O.counts then
+    insert(animalsEnd, "numbers" .. ANIMALS)
+    insert(animalsEnd, "birdCounter")        -- keeps the crow and seagull numbers up to date
+  end
   local binKinds = {}
   for _, bin in ipairs(bins) do
     insert(animalsEnd, bin.kind)
@@ -175,7 +178,7 @@ local function buildTable(G, O, bins)
     for _, decoration in ipairs(K.WATER_DECORATIONS) do insert(G.blockEnd[K.WATER], "water" .. decoration.command) end
   end
   for _, tab in ipairs(rockTabs) do
-    for v = 1, K.ROCK_VARIANTS + 1 do insert(G.blockEnd[tab], "rock" .. tab .. "/" .. v) end
+    for v = 1, K.ROCK_VARIANTS + 2 do insert(G.blockEnd[tab], "rock" .. tab .. "/" .. v) end
     insert(G.blockEnd[tab], "rockPanel" .. tab)
   end
   for _, tab in ipairs(boxTabs) do insert(G.blockEnd[tab], "invisible" .. tab) end
@@ -232,6 +235,9 @@ local function buildTable(G, O, bins)
   data.felledLogs = core.allocate(4, true)
   data.felledCommand = core.allocate(4, true)
   data.rockLock = core.allocate(4, true)
+  -- the Random entry: the variant it draws next, the last placed one, the placed count seen
+  data.rockRandom = core.allocate(12, true)
+  data.rockPlaced = O.rockPlaced
   data.herdSync = core.allocate(4, true)
   data.nearObstacles = core.allocate(4, true)
   data.rocksAndWater = core.allocate(4, true)
@@ -270,6 +276,29 @@ local function buildTable(G, O, bins)
     for param, address in pairs(G.animals) do
       table.insert(counted[ANIMALS], button(param))
       table.insert(counted[ANIMALS], address)
+    end
+    -- Crows and seagulls have no counter of the game's own: two of the module's, refreshed now
+    -- and then while the Animals tab is drawn.
+    local okBirds, birds = pcall(C.resolveBirds, G)
+    if okBirds and G.buttons[K.CROW_TOOL] ~= nil and G.buttons[K.GULL_TOOL] ~= nil and added.birdCounter ~= nil then
+      local cells = core.allocate(8, true)
+      table.insert(counted[ANIMALS], button(K.CROW_TOOL))
+      table.insert(counted[ANIMALS], cells)
+      table.insert(counted[ANIMALS], button(K.GULL_TOOL))
+      table.insert(counted[ANIMALS], cells + 4)
+      local wait = 0
+      wr32(added.birdCounter + ITEM_TYPE, TYPE_EVERY_FRAME)
+      wr32(added.birdCounter + ITEM_ACTION, C.luaPad(function()
+        wait = wait - 1
+        if wait > 0 then return end
+        wait = K.BIRD_COUNT_FRAMES
+        local crows, gulls = C.birdCounts(G, birds)
+        wr32(cells, crows)
+        wr32(cells + 4, gulls)
+      end, "the bird counts"))
+    elseif added.birdCounter ~= nil then
+      wr32(added.birdCounter + ITEM_TYPE, TYPE_CLICKABLE)   -- no size, never under the mouse
+      if not okBirds then log(WARNING, tostring(birds) .. "; no crow and seagull numbers") end
     end
     for _, param in ipairs(G.plants) do
       table.insert(counted[VEGETATION], button(param))
@@ -779,7 +808,7 @@ local function buildTable(G, O, bins)
     local rockPicture = makeRockPictures(G)
     for _, tab in ipairs(rockTabs) do
       local panel = { items = {}, rocks = {}, info = added.info }
-      for v = 1, K.ROCK_VARIANTS + 1 do
+      for v = 1, K.ROCK_VARIANTS + 2 do
         local into = added["rock" .. tab .. "/" .. v]
         plainButton(into, click)
         panel.rocks[v] = into

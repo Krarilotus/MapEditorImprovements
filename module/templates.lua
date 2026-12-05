@@ -343,6 +343,13 @@ shl ecx,2
 add ecx,[VARIANT]
 jmp rock_done
 locked:
+cmp eax,RANDOM_LOCK
+jne fixed_variant
+mov ecx,[SIZE]
+shl ecx,2
+add ecx,[RANDOM_VARIANT]
+jmp rock_done
+fixed_variant:
 dec eax
 cmp eax,EXTRA_VARIANT
 jb chosen_variant
@@ -354,6 +361,49 @@ shl ecx,2
 add ecx,eax
 rock_done:
 pop eax
+]]
+
+-- ClickPlaceRockOrTree's `call placeRock / ret`: after every rock placement attempt in the map
+-- editor with the Random entry chosen, the next variant is drawn from the three that differ from
+-- the last placed one (PLACED moved: this attempt placed RANDOM_VARIANT); with the random
+-- direction rock (mode TURN_MODE) the rotation is drawn anew as well.
+templates.rockAttempt = [[
+call PLACE_ROCK
+pushad
+cmp dword [GAME_MODE],MAP_EDITOR
+jne attempt_done
+cmp dword [CHOSEN_LOCK],RANDOM_LOCK
+jne attempt_done
+mov eax,[PLACED]
+cmp eax,[SEEN]
+je attempt_pick
+mov [SEEN],eax
+mov eax,[RANDOM_VARIANT]
+mov [LAST],eax
+attempt_pick:
+rdtsc
+and eax,3
+cmp eax,[LAST]
+jne attempt_variant
+add eax,1
+and eax,3
+attempt_variant:
+mov [RANDOM_VARIANT],eax
+cmp dword [TILEMAP+MODE],TURN_MODE
+jne attempt_done
+mov ecx,[TILEMAP+ROTATION]
+rdtsc
+shr eax,3
+and eax,6
+cmp eax,ecx
+jne attempt_turn
+add eax,2
+and eax,6
+attempt_turn:
+mov [TILEMAP+ROTATION],eax
+attempt_done:
+popad
+ret
 ]]
 
 -- The random rock button's `mov [mode], ecx` (ecx = 5): the module's own mode instead, which
@@ -370,6 +420,7 @@ templates.rockTurn = [[
 mov eax,[esi+ROTATION]
 cmp dword [GAME_MODE],MAP_EDITOR
 jne rock_turn_done
+inc dword [PLACED]                     ; every rock the editor places (the Random entry, refused clicks)
 cmp dword [esi+MODE],TURN_MODE
 jne rock_turn_done
 push eax
@@ -384,7 +435,6 @@ add eax,2
 and eax,6
 rock_turn_new:
 mov [esi+ROTATION],eax
-inc dword [PLACED]
 pop edx
 pop ecx
 pop eax
@@ -2411,6 +2461,12 @@ mov dword [SNAP],1
 mov dword [INVERT],0
 mov dword [IGNORE_WATER],0
 mov dword [IGNORE_FARMLAND],0
+mov esi,SET_DEFAULTS
+mov edi,SET_VALUES
+mov ecx,SET_DWORDS
+cld
+rep movsd
+mov dword [PRESET],0
 jmp frame_done
 frame_editor:
 cmp dword [GROUP_ON],0
@@ -2446,9 +2502,110 @@ popad
 ret
 ]]
 
+-- Set heights (feature 51): the new height of a tile for slot eax (ecx = the tile's height
+-- before the tool, edi = TileMapState, ebp = the tile): the slot's height, or with its Add box
+-- ticked that much more (wrapping past 255) once a stroke (the tile's stamp is GENERATION).
+-- River tiles keep RIVER_DEPTH at least (their live height is that much lower).
+local SET_HEIGHT_PICK = [[
+mov edx,[HEIGHTS+eax*4]
+cmp dword [ADDS+eax*4],0
+je pick_write
+mov dh,[GENERATION]
+cmp [STAMPS+ebp],dh
+je pick_keep
+mov [STAMPS+ebp],dh
+add dl,cl
+jmp pick_write
+pick_keep:
+mov dl,cl
+pick_write:
+cmp dl,RIVER_DEPTH
+jae pick_store
+test dword [edi+ebp*4+LOGIC],RIVER
+jz pick_store
+mov dl,RIVER_DEPTH
+pick_store:
+mov [edi+ebp+HEIGHT],dl
+]]
+
+-- Min (SLOT 0, or the chosen preset) and max height's `mov byte [HEIGHT],8 / 0x9C`: the slot's
+-- height instead (the tool added 1 to the tile first); the clamp after it is skipped once.
+templates.setHeightBrush = [[
+pushad
+mov eax,SLOT
+test eax,eax
+jnz brush_slot
+mov edx,[PRESET]
+test edx,edx
+jz brush_slot
+mov eax,edx
+brush_slot:
+movzx ecx,byte [edi+ebp+HEIGHT]
+dec cl
+]] .. SET_HEIGHT_PICK .. [[
+mov dword [SKIP_CLAMP],1
+popad
+jmp BACK
+]]
+
+-- useTerrainHeightBrush's clamp to 8 .. 156 (`cmp byte [HEIGHT],LOWEST`): not after a set height.
+templates.setHeightClamp = [[
+cmp dword [SKIP_CLAMP],0
+je clamp_game
+mov dword [SKIP_CLAMP],0
+jmp DONE
+clamp_game:
+cmp byte [edi+ebp+HEIGHT],LOWEST
+jmp BACK
+]]
+
+-- createPlateau's heights (look MID_LOOK 80, HIGH_LOOK 130): the slots' heights; eax is kept.
+templates.setHeightPlateau = [[
+cmp eax,MID_LOOK
+je plateau_mid
+cmp eax,HIGH_LOOK
+jne BACK
+pushad
+mov eax,HIGH_SLOT
+jmp plateau_pick
+plateau_mid:
+pushad
+mov eax,MID_SLOT
+plateau_pick:
+movzx ecx,byte [edi+ebp+HEIGHT]
+]] .. SET_HEIGHT_PICK .. [[
+popad
+jmp BACK
+]]
+
 -- Every-frame item of the heights menu: PAD while COUNT is not 0 (a whole rock to move) or the
 -- equalize tool is chosen (its invert key).
 templates.heightTick = [[
+pushad
+cmp dword [SET_ON],0
+je height_tick_set_done
+; a stroke ends when the click is let go: the Add boxes may add to its tiles again
+mov eax,[CLICK_HELD]
+cmp eax,[WAS_HELD]
+je height_tick_preset
+mov [WAS_HELD],eax
+test eax,eax
+jnz height_tick_preset
+inc byte [GENERATION]
+jnz height_tick_preset
+mov edi,STAMPS
+mov ecx,MAP_TILES
+cld
+rep stosb
+mov byte [GENERATION],1
+height_tick_preset:
+cmp dword [SUBTYPE],MIN_TOOL
+je height_tick_set_done
+mov dword [PRESET],0
+height_tick_set_done:
+popad
+cmp dword [PRESET],0
+jne height_tick_go
 cmp dword [COUNT],0
 jne height_tick_go
 cmp dword [SUBTYPE],EQUALIZE_TOOL

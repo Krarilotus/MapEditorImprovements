@@ -35,6 +35,17 @@ return {
     es = "Mostrar u ocultar la cuadrícula de recursos (en partidas)",
     fa = "نمایش یا پنهان کردن شبکه منابع (در بازی)",
   },
+  heightPreset = {
+    en = "Height preset %d",
+    de = "Höhenvorgabe %d",
+    fr = "Hauteur prédéfinie %d",
+    ru = "Заготовка высоты %d",
+    hu = "Magasság-előbeállítás %d",
+    tr = "Yükseklik ön ayarı %d",
+    ch = "高度预设 %d",
+    es = "Altura predefinida %d",
+    fa = "ارتفاع از پیش‌تعیین %d",
+  },
   pipette = {
     en = "Pipette",
     de = "Pipette",

@@ -111,4 +111,15 @@ function M.history(hotkeys, press)
   end
 end
 
+---The set height presets, unbound: the panel has their buttons.
+---@param select fun(i: number): boolean
+function M.heightPresets(hotkeys, count, select)
+  for i = 1, count do
+    local label = {}
+    for language, text in pairs(labels.heightPreset) do label[language] = string.format(text, i) end
+    register(hotkeys, "height-preset-" .. i, label, { kind = "editor" }, false, function() return select(i) end,
+      "it stays on its button")
+  end
+end
+
 return M
