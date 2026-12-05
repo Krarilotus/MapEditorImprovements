@@ -73,6 +73,8 @@ heights_preset_8: '8. előbeállítás magassága'
 heights_preset_9: '9. előbeállítás magassága'
 heights_preset_10: '10. előbeállítás magassága'
 heights_preset_add: 'Hozzáadás a talaj magasságához'
+heights_ford_depth: 'A gázlók olyan mélyen vannak, mint a folyók'
+heights_ford_depth_tooltip: 'A magasságeszközök, a beállított magasságok és a pipetta a gázlókat 8-cal a talajmagasság alatt tartják, mint a folyókat, így egy szintben vannak.'
 castle_building_counts: Épületszámlálók a minitérkép felett
 castle_building_counts_tooltip: Vár módban mutatja az épületszámlálókat a minitérkép felett. A lebegő szöveg alapértelmezésben félreáll.
 castle_tower_ruins: Toronyromok

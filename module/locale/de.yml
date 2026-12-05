@@ -73,6 +73,8 @@ heights_preset_8: 'Höhe von Vorgabe 8'
 heights_preset_9: 'Höhe von Vorgabe 9'
 heights_preset_10: 'Höhe von Vorgabe 10'
 heights_preset_add: 'Zur Bodenhöhe addieren'
+heights_ford_depth: 'Furten liegen so tief wie Flüsse'
+heights_ford_depth_tooltip: 'Höhenwerkzeuge, festgelegte Höhen und die Pipette halten Furten 8 unter ihrer Bodenhöhe, wie Flüsse, damit beide gleich hoch liegen.'
 castle_building_counts: Gebäudezähler über der Minikarte
 castle_building_counts_tooltip: Lies die Gebäudezahlen im Burgmodus über der Minikarte ab. Hinweise unter dem Mauszeiger weichen standardmäßig zur Seite aus.
 castle_tower_ruins: Turmruinen

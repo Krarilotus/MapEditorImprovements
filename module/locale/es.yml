@@ -73,6 +73,8 @@ heights_preset_8: 'Altura predefinida 8'
 heights_preset_9: 'Altura predefinida 9'
 heights_preset_10: 'Altura predefinida 10'
 heights_preset_add: 'Sumar a la altura del terreno'
+heights_ford_depth: 'Los vados quedan tan bajos como los ríos'
+heights_ford_depth_tooltip: 'Las herramientas de altura, las alturas fijas y el cuentagotas mantienen los vados 8 por debajo de la altura del suelo, como los ríos, para que queden a la par.'
 castle_building_counts: Contadores de edificios sobre el minimapa
 castle_building_counts_tooltip: Lee los contadores de edificios sobre el minimapa en modo Castillo. El texto flotante se aparta por defecto.
 castle_tower_ruins: Ruinas de torres

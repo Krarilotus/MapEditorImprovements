@@ -73,6 +73,8 @@ heights_preset_8: 'Hauteur du préréglage 8'
 heights_preset_9: 'Hauteur du préréglage 9'
 heights_preset_10: 'Hauteur du préréglage 10'
 heights_preset_add: 'Ajouter à la hauteur du sol'
+heights_ford_depth: 'Les gués aussi bas que les rivières'
+heights_ford_depth_tooltip: 'Les outils de hauteur, les hauteurs fixes et la pipette gardent les gués 8 sous la hauteur du sol, comme les rivières, pour qu''ils s''alignent.'
 castle_building_counts: Compteurs de bâtiments au-dessus de la minicarte
 castle_building_counts_tooltip: Affiche le nombre de bâtiments au-dessus de la minicarte en mode Château. L’infobulle s’écarte par défaut.
 castle_tower_ruins: Ruines de tours

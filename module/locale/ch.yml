@@ -73,6 +73,8 @@ heights_preset_8: '预设 8 的高度'
 heights_preset_9: '预设 9 的高度'
 heights_preset_10: '预设 10 的高度'
 heights_preset_add: '叠加到地面高度'
+heights_ford_depth: '浅滩与河流一样低'
+heights_ford_depth_tooltip: '高度工具、设定高度和吸管会像河流一样让浅滩比地面高度低 8，使两者齐平。'
 castle_building_counts: 在小地图上方显示建筑数量
 castle_building_counts_tooltip: 在城堡模式的小地图上方查看建筑数量；悬停提示默认移至一旁。
 castle_tower_ruins: 塔楼废墟

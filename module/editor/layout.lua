@@ -27,7 +27,8 @@ local DEFAULTS = {
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false },
-  heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false },
+  heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
+    ford_depth = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
     grid_colour = "white", rotation_lines = false, rotation_colour = "cyan", mine_boxes = false, mine_colour = "red",
     mine_size = 4 },
@@ -850,6 +851,26 @@ K.AOB_HEIGHT_ROCK = "F6 84 AF ? ? ? ? 80 74 1F 0F BF 84 6F ? ? ? ? 3D D0 07 00 0
 K.HEIGHT_ROCK = { organism = 14, landscape = 32, remove = 36 }
 K.BEACH_DECORATION = 0x20
 K.RIVER_DEPTH = 8                        -- a river tile lies this far below its base height
+-- Painting river or ford lowers the tile by RIVER_DEPTH (setTerrain), but the height tools lower
+-- only river again after changing a tile. With fords like rivers (feature 52) every height tool
+-- treats both the same: LOWERED_WATER is the flags of the tiles that lie lower.
+K.FORD_TERRAIN = 0x200000
+K.LOWERED_WATER = K.RIVER_TERRAIN
+-- raiseLand and useLevelBrush first lift a river tile back to its base height (`test [LOGIC],
+-- 0x100000 / je / add byte [HEIGHT],8`); raiseLand, createPlateau, useLevelBrush and
+-- useTerrainHeightBrush lower it again after storing the base height (`mov [BASE],reg / test
+-- dword [LOGIC],0x100000 / je / add byte [HEIGHT],0xF8`, the flag at +14).
+K.AOB_FORD_RAISE_RESTORE = "F7 84 86 ? ? ? ? 00 00 10 00 74 08 80 84 30 ? ? ? ? 08"
+K.FORD_RAISE_RESTORE = { size = 21, logic = 3, height = 16 }
+K.AOB_FORD_LEVEL_RESTORE = "A9 00 00 10 00 74 08 80 84 2F ? ? ? ? 08"
+K.FORD_LEVEL_RESTORE = { size = 15, height = 10 }
+K.AOB_FORD_LOWER = {
+  { "88 94 30 ? ? ? ? F7 84 86 ? ? ? ? 00 00 10 00 74 08 80 84 30 ? ? ? ? F8", "raiseLand's river depth" },
+  { "88 94 2F ? ? ? ? F7 84 AF ? ? ? ? 00 00 10 00 74 08 80 84 2F ? ? ? ? F8", "the plateau tools' river depth" },
+  { "88 8C 2F ? ? ? ? F7 84 AF ? ? ? ? 00 00 10 00 74 08 80 84 2F ? ? ? ? F8", "the equalize tool's river depth" },
+  { "88 84 2F ? ? ? ? F7 84 AF ? ? ? ? 00 00 10 00 74 08 80 84 2F ? ? ? ? F8", "the min and max height tools' river depth" },
+}
+K.FORD_LOWER = { flag = 14, base = 3 }
 K.WALK_RADIUS = 9                        -- what the height tools hand updateWalkAndPathLayer
 K.TEXTURE_NAMES = { { 0x1, "sea" }, { 0x100000, "river" }, { 0x200000, "ford" }, { 0x20000000, "marsh" },
   { 0x20000, "boulders" }, { 0x40000, "pebbles" }, { 0x80000, "iron" }, { 0x80000000, "oil" },

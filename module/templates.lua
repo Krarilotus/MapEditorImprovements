@@ -2578,6 +2578,28 @@ popad
 jmp BACK
 ]]
 
+-- Fords like rivers (feature 52): raiseLand's and useLevelBrush's lift of a lowered tile back
+-- to its base height, `test [LOGIC],0x100000 / je / add byte [HEIGHT],8`, for river and ford
+-- tiles, and as "the base height" (a ford some tool left unlowered is not lifted above it).
+templates.fordRaiseRestore = [[
+test dword [esi+eax*4+LOGIC],LOWERED
+je BACK
+push edx
+mov dl,[eax+esi+BASE]
+mov [eax+esi+HEIGHT],dl
+pop edx
+jmp BACK
+]]
+templates.fordLevelRestore = [[
+test eax,LOWERED
+je BACK
+push edx
+mov dl,[edi+ebp+BASE]
+mov [edi+ebp+HEIGHT],dl
+pop edx
+jmp BACK
+]]
+
 -- Every-frame item of the heights menu: PAD while COUNT is not 0 (a whole rock to move) or the
 -- equalize tool is chosen (its invert key).
 templates.heightTick = [[

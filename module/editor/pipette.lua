@@ -195,7 +195,7 @@ function C.pipette(G, O, data, added, guarded, places, button)
       random = rd16(T + K.TMS.random + tile * 2),
     }
     P.stored.base = P.stored.live
-    if logic & K.RIVER_TERRAIN ~= 0 then P.stored.base = math.min(0xFF, P.stored.live + K.RIVER_DEPTH) end
+    if logic & K.LOWERED_WATER ~= 0 then P.stored.base = math.min(0xFF, P.stored.live + K.RIVER_DEPTH) end
   end
 
   -- The building or wall on a tile, as the tool that places it.
@@ -292,7 +292,7 @@ function C.pipette(G, O, data, added, guarded, places, button)
   local function setLive(tile, logic)
     local base = rd8(T + R.defaultHeight + tile) & 0xFF
     local live = base
-    if logic & K.RIVER_TERRAIN ~= 0 then live = math.max(0, base - K.RIVER_DEPTH) end
+    if logic & K.LOWERED_WATER ~= 0 then live = math.max(0, base - K.RIVER_DEPTH) end
     core.writeByte(T + R.height + tile, live)
   end
   -- A rocky tile: a rock stays (only the any-tile key takes it away, as the game's height tools
@@ -310,7 +310,7 @@ function C.pipette(G, O, data, added, guarded, places, button)
   end
   local function giveHeights(tile, logic, any)
     if not any and (blocked(tile, logic, K.HEIGHT_REFUSED)
-        or (rd8(T + K.TMS.decoration + tile) & 0xFF) & K.BEACH_DECORATION ~= 0) then
+        or (logic & K.RIVER_TERRAIN == 0 and (rd8(T + K.TMS.decoration + tile) & 0xFF) & K.BEACH_DECORATION ~= 0)) then
       return false
     end
     logic = unrock(tile, logic, any)
@@ -333,7 +333,7 @@ function C.pipette(G, O, data, added, guarded, places, button)
     if new ~= logic or decoration ~= P.stored.decoration or rd16(T + K.TMS.random + tile * 2) == P.stored.random then
       wr16(T + K.TMS.random + tile * 2, math.random(0, K.RANDOM_LIMIT))
     end
-    if (new ~ logic) & K.RIVER_TERRAIN ~= 0 then setLive(tile, new) end
+    if (new ~ logic) & K.LOWERED_WATER ~= 0 then setLive(tile, new) end
     return true
   end
 

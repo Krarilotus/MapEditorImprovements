@@ -201,7 +201,7 @@ function C.rockSettler(G, R, H)
             if height ~= baseAt(tile) then
               core.writeByte(T + R.defaultHeight + tile, height)
               local live = height
-              if rd32(T + R.logic + tile * 4) & K.RIVER_TERRAIN ~= 0 then live = math.max(0, height - K.RIVER_DEPTH) end
+              if rd32(T + R.logic + tile * 4) & K.LOWERED_WATER ~= 0 then live = math.max(0, height - K.RIVER_DEPTH) end
               core.writeByte(T + R.height + tile, live)
               links(R.pathFinding, y, tile)
               moved = true
@@ -818,6 +818,35 @@ function C.assemble(name, values)
   return result
 end
 
+-- Fords like rivers (feature 52): every height tool lowers a ford tile by RIVER_DEPTH after
+-- changing it, as it does a river tile (painting either lowers it already). Runs after the other
+-- height patches, whose patterns include some of these bytes.
+function C.patchFordDepth(self)
+  local raise = scan(K.AOB_FORD_RAISE_RESTORE, "raiseLand's river lift")
+  local level = scan(K.AOB_FORD_LEVEL_RESTORE, "the equalize tool's river lift")
+  local lower = {}
+  for i, entry in ipairs(K.AOB_FORD_LOWER) do lower[i] = scan(entry[1], entry[2]) end
+  local FL = K.FORD_LOWER
+  expectBytes(lower[1] + FL.flag, { 0x00, 0x00, 0x10, 0x00 }, "the river depth test")
+  local height = rd32(raise + K.FORD_RAISE_RESTORE.height)
+  local base = rd32(lower[1] + FL.base)
+  local raiseStub = C.assemble("fordRaiseRestore", {
+    LOGIC = rd32(raise + K.FORD_RAISE_RESTORE.logic), LOWERED = K.LOWERED_WATER, BASE = base, HEIGHT = height,
+    BACK = raise + K.FORD_RAISE_RESTORE.size,
+  })
+  local levelStub = C.assemble("fordLevelRestore", {
+    LOWERED = K.LOWERED_WATER, BASE = base, HEIGHT = rd32(level + K.FORD_LEVEL_RESTORE.height),
+    BACK = level + K.FORD_LEVEL_RESTORE.size,
+  })
+  C.patchJump(self, raise, K.FORD_RAISE_RESTORE.size, raiseStub)
+  C.patchJump(self, level, K.FORD_LEVEL_RESTORE.size, levelStub)
+  self.saved = self.saved or {}
+  for _, at in ipairs(lower) do
+    table.insert(self.saved, { address = at + FL.flag, bytes = core.readBytes(at + FL.flag, 4) })
+    core.writeCodeInteger(at + FL.flag, K.LOWERED_WATER)
+  end
+end
+
 function C.patchHeightTools(self, G, data)
   local H = data.heights
   local R = C.resolvePipette(G)
@@ -915,7 +944,7 @@ function C.patchHeightTools(self, G, data)
     local S = setSites
     local function values(extra)
       local all = { HEIGHTS = H.setHeights, ADDS = H.setAdds, GENERATION = H.generation, STAMPS = H.stamps,
-        RIVER_DEPTH = K.RIVER_DEPTH, RIVER = K.RIVER_TERRAIN, LOGIC = rd32(plateauAnd + K.PLATEAU_AND.logic),
+        RIVER_DEPTH = K.RIVER_DEPTH, RIVER = K.LOWERED_WATER, LOGIC = rd32(plateauAnd + K.PLATEAU_AND.logic),
         HEIGHT = rd32(S.min + K.MIN_WRITE.height), PRESET = H.preset, SKIP_CLAMP = H.skipClamp }
       for key, value in pairs(extra) do all[key] = value end
       return all

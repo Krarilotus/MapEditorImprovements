@@ -73,6 +73,8 @@ heights_preset_8: 'Preset 8 height'
 heights_preset_9: 'Preset 9 height'
 heights_preset_10: 'Preset 10 height'
 heights_preset_add: 'Add to the ground''s height'
+heights_ford_depth: 'Fords lie as low as rivers'
+heights_ford_depth_tooltip: 'Height tools, set heights and the pipette keep river crossings 8 below their ground height, like rivers, so both line up.'
 castle_building_counts: Building counts above the minimap
 castle_building_counts_tooltip: Read building counts above the minimap in Castle mode. Hover text moves aside by default.
 castle_tower_ruins: Tower ruins

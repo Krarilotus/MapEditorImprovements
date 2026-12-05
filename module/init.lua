@@ -316,7 +316,19 @@ local function enable(self, config)
     moatRemoval = setting(config, "castle", "moat_removal_keeps_ground") == true,
     undo = self.undo,
   }
+  -- Fords like rivers: the flags every height change lowers (read by the patches below).
+  local fordDepth = setting(config, "heights", "ford_depth") == true
+  local K = layout.K
+  K.LOWERED_WATER = fordDepth and (K.RIVER_TERRAIN | K.FORD_TERRAIN) or K.RIVER_TERRAIN
   local landscapeOK, result = pcall(enableMenu, self, O)
+  if fordDepth then
+    local ok, problem = pcall(C.patchFordDepth, self)
+    if not ok then
+      K.LOWERED_WATER = K.RIVER_TERRAIN
+      log(ERROR, "Fords like rivers is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   local frameData
   if landscapeOK then
     frameData = result

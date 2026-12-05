@@ -386,6 +386,14 @@ options:
       type: boolean
       value: false
     header: '{{heights_absolute}}'
+  - url: map-editor-improvements.heights.ford_depth
+    name: map-editor-improvements-heights-ford-depth
+    text: '{{heights_ford_depth_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{heights_ford_depth}}'
   - name: map-editor-improvements-heights-presets
     display: GroupBox
     hasHeader: true

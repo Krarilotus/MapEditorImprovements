@@ -73,6 +73,8 @@ heights_preset_8: '8. ön ayar yüksekliği'
 heights_preset_9: '9. ön ayar yüksekliği'
 heights_preset_10: '10. ön ayar yüksekliği'
 heights_preset_add: 'Zemin yüksekliğine ekle'
+heights_ford_depth: 'Sığ geçitler nehirler kadar alçakta'
+heights_ford_depth_tooltip: 'Yükseklik araçları, belirli yükseklikler ve damlalık sığ geçitleri nehirler gibi zemin yüksekliğinin 8 altında tutar, böylece aynı hizada olurlar.'
 castle_building_counts: Mini harita üzerinde bina sayaçları
 castle_building_counts_tooltip: Kale modunda mini harita üzerindeki bina sayılarını görün. Üzerine gelme metni varsayılan olarak kenara çekilir.
 castle_tower_ruins: Kule yıkıntıları
