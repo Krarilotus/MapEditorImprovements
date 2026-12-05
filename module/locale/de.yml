@@ -308,3 +308,11 @@ cat_castle_placement: Burgplatzierung
 cat_players_walls_moats: Spieler, Mauern und Gräben
 cat_painting_corrections: Malen und Korrigieren
 cat_map_layout: Kartenaufbau und Einstellungen
+map_settings_path_views_in_games: 'Alt+D-Wegansichten im Spiel'
+map_settings_path_views_in_games_tooltip: 'Alt+D wechselt auch während einer Partie zwischen normaler, Verbindungs- und Wegverknüpfungsansicht, nicht nur im Karteneditor.'
+textures_below_objects: 'Texturen unter Objekten malen'
+textures_below_objects_tooltip: 'Fügt den Boden- und Wassertexturmenüs ein Feld „Below objects“ hinzu. Angehakt malen Texturen auch unter Bäumen, Felsen und Gebäuden.'
+rocks_tile_tools: 'Werkzeuge Feld an / Feld aus'
+rocks_tile_tools_tooltip: 'Fügt unter dem Felsenmenü zwei Knöpfe hinzu (grünes X, rotes X). Sie schalten Kartenfelder mit der aktuellen Pinselgröße an oder aus. Anschalten geht nur innerhalb der gewählten Kartengröße.'
+rocks_ground_toggle: 'Feld „Boden zurücksetzen“ für Felsen'
+rocks_ground_toggle_tooltip: 'Fügt der Felsvariantenleiste ein Feld „Reset ground“ hinzu. Nicht angehakt behalten gesetzte Felsen die Bodentextur unter sich.'

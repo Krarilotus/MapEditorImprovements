@@ -308,3 +308,11 @@ cat_castle_placement: Kale yerleşimi
 cat_players_walls_moats: Oyuncular, surlar ve hendekler
 cat_painting_corrections: Boyama ve düzeltmeler
 cat_map_layout: Harita düzeni ve ayarları
+map_settings_path_views_in_games: 'Oyunda Alt+D yol görünümleri'
+map_settings_path_views_in_games_tooltip: 'Alt+D yalnızca harita düzenleyicide değil, maç sırasında da normal, Bağlantı ve Yol bağlantısı görünümleri arasında geçiş yapar.'
+textures_below_objects: 'Dokuları nesnelerin altına boya'
+textures_below_objects_tooltip: 'Zemin ve su doku menülerine Below objects kutusu ekler. İşaretliyken dokular ağaç, kaya ve binaların altına da boyanır.'
+rocks_tile_tools: 'Kare açma ve kapatma araçları'
+rocks_tile_tools_tooltip: 'Kayalar menüsünün altına iki düğme ekler (yeşil X, kırmızı X). Geçerli fırça boyutuyla harita karelerini açar veya kapatır. Açma yalnızca seçili harita boyutu içinde çalışır.'
+rocks_ground_toggle: 'Kayalar için Zemini sıfırla kutusu'
+rocks_ground_toggle_tooltip: 'Kaya varyant satırına Reset ground kutusu ekler. İşaretsizken yerleştirilen kayalar altlarındaki zemin dokusunu korur.'

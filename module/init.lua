@@ -115,6 +115,7 @@ require("editor.pipette")
 require("editor.landscape_controls")
 require("editor.terrain")
 require("editor.texture_mask")
+require("editor.tile_tools")
 require("editor.animals")
 require("editor.settings")
 local landscape = require("editor.landscape")
@@ -269,6 +270,9 @@ local function enable(self, config)
     lostRocks = setting(config, "rocks", "remove_lost") == true,
     invertKey = invertKey,
     textureMask = setting(config, "textures", "mask") == true,
+    tileTools = setting(config, "rocks", "tile_tools") == true,
+    belowObjects = setting(config, "textures", "below_objects") == true,
+    rockGround = variants and setting(config, "rocks", "ground_toggle") == true,
     maskByType = setting(config, "textures", "mask_by_type") == true,
     birdButtons = setting(config, "herds", "bird_bins") == true,
     animalBin = setting(config, "herds", "animal_bin") == true,
@@ -321,6 +325,13 @@ local function enable(self, config)
   local K = layout.K
   K.LOWERED_WATER = fordDepth and (K.RIVER_TERRAIN | K.FORD_TERRAIN) or K.RIVER_TERRAIN
   local landscapeOK, result = pcall(enableMenu, self, O)
+  if setting(config, "map_settings", "path_views_in_games") == true then
+    local ok, problem = pcall(C.patchPathViews, self)
+    if not ok then
+      log(ERROR, "The path views in games are off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   if fordDepth then
     local ok, problem = pcall(C.patchFordDepth, self)
     if not ok then

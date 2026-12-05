@@ -308,3 +308,11 @@ cat_castle_placement: جای‌گذاری قلعه
 cat_players_walls_moats: بازیکنان، دیوارها و خندق‌ها
 cat_painting_corrections: نقاشی و اصلاحات
 cat_map_layout: چیدمان و تنظیمات نقشه
+map_settings_path_views_in_games: 'نماهای مسیر Alt+D در بازی'
+map_settings_path_views_in_games_tooltip: 'Alt+D در طول بازی هم بین نماهای عادی، اتصال و پیوند مسیر جابه‌جا می‌کند، نه فقط در ویرایشگر نقشه.'
+textures_below_objects: 'کشیدن بافت زیر اشیا'
+textures_below_objects_tooltip: 'یک گزینهٔ Below objects به منوهای بافت زمین و آب اضافه می‌کند. با تیک، بافت‌ها زیر درختان، صخره‌ها و ساختمان‌ها هم کشیده می‌شوند.'
+rocks_tile_tools: 'ابزارهای فعال و غیرفعال کردن خانه'
+rocks_tile_tools_tooltip: 'دو دکمه زیر منوی صخره‌ها اضافه می‌کند (X سبز، X قرمز). آن‌ها خانه‌های نقشه را با اندازهٔ فعلی قلم روشن یا خاموش می‌کنند. فعال کردن فقط درون اندازهٔ انتخابی نقشه کار می‌کند.'
+rocks_ground_toggle: 'گزینهٔ بازنشانی زمین برای صخره‌ها'
+rocks_ground_toggle_tooltip: 'یک گزینهٔ Reset ground به ردیف گونه‌های صخره اضافه می‌کند. بدون تیک، صخره‌های گذاشته‌شده بافت زمین زیرشان را نگه می‌دارند.'

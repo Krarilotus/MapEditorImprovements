@@ -226,6 +226,13 @@ local function makeRockEntries(G, O, data, panel, rockPicture)
       list[#list + 1] = { item = panel.rocks[K.RANDOM_ROCK_LOCK], picture = picture, label = K.RANDOM_ROCK_LABEL,
         param = K.RANDOM_ROCK_LOCK, chosen = lock == K.RANDOM_ROCK_LOCK }
     end
+    -- 54.2: Reset ground (ticked: placed rocks reset the ground under them, the game's way).
+    if data.rockGround ~= nil then
+      local on = rd8(data.rockGround) ~= 0
+      list[#list + 1] = { item = panel.rocks[K.ROCK_GROUND_ENTRY], image = on and K.CHECKED_IMAGE or K.UNCHECKED_IMAGE,
+        label = K.ROCK_GROUND_LABEL, minWidth = K.ROCK_GROUND_WIDTH }
+      list.labelRoom = K.PIPETTE_LABEL_ROOM
+    end
     return list
   end
 end

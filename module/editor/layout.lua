@@ -10,13 +10,15 @@ local DEFAULTS = {
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
     rocks_and_water = false },
-  textures = { gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false },
+  textures = { gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
+    below_objects = false },
   water = { decorations = false, foam_on_sea = false },
   brushes = { full_shape = false },
   undo = { enabled = false },
   pipette = { enabled = false, select_key_on = false, select_key = "letter_p", read_key_on = false, read_key = "ctrl",
     any_tile_key_on = false, any_tile_key = "alt" },
-  rocks = { signpost = false, random_preview = false, variants = false, invisible = false,
+  rocks = { signpost = false, random_preview = false, variants = false, invisible = false, tile_tools = false,
+    ground_toggle = false,
     erase_invisible = false, remove_lost = false },
   castle = { building_counts = false, tower_ruins = false, tunnel_and_tents = false, statues_and_shrines = false,
     barrier = false, several_keeps = false, several_storage_and_recruitment = false, tower_engines_anywhere = false,
@@ -26,7 +28,8 @@ local DEFAULTS = {
     wall_tools = false },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false },
-  map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false },
+  map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
+    path_views_in_games = false },
   heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
     ford_depth = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
@@ -855,6 +858,41 @@ K.RIVER_DEPTH = 8                        -- a river tile lies this far below its
 -- only river again after changing a tile. With fords like rivers (feature 52) every height tool
 -- treats both the same: LOWERED_WATER is the flags of the tiles that lie lower.
 K.FORD_TERRAIN = 0x200000
+-- 52: the Alt + D view key, `cmp eax,0xE / jne <leave> / cmp [game mode],1 / jne <leave> / mov eax,
+-- [view] / add eax,ebp / cmp eax,2`: the second jne (game view outside the map editor) goes.
+K.AOB_PATH_VIEW_KEY = "83 F8 0E 0F 85 ? ? ? ? 39 2D ? ? ? ? 0F 85 ? ? ? ? A1 ? ? ? ? 03 C5 83 F8 02"
+K.PATH_VIEW_KEY = { site = 15, size = 6 }
+-- 53: Enable tile and Disable tile, tools of the module's own (ids no game click handler knows,
+-- like the pipette's). A disabled tile has the border flag 0x10 and its on/off byte 0: the map
+-- load turns every tile with 0x10 or 0x20 off (the viewport's border tweak), so it stays off.
+K.TILE_ON_TOOL, K.TILE_OFF_TOOL = 0x1F5, 0x1F6
+K.TILE_OFF_FLAG = 0x10
+K.TILE_ON_PICTURE, K.TILE_OFF_PICTURE = 11, 12   -- floats.gm1, after the compass's first: green x, red x
+K.TILE_TOOL_BUTTON = { width = 34, height = 26, gap = 6, below = 6, icon = { 18, 12 } }
+K.TILE_TOOL_NAMES = { [0x1F5] = "Enable tile", [0x1F6] = "Disable tile" }
+-- 54: the TileMapState layers the texture tools test (the same offsets in both exes), the flags
+-- of walls, keeps and buildings (kept under new ground), setTerrain's loop step `mov ecx,[ebp-
+-- 0x10] / add ecx,1 / mov [ebp-0x10],ecx` (every tile ends there; its 44 object tests follow
+-- within OBJECT_CHECKS_REACH), setLand's `test eax,0x10000500 / jne next / cmp word [building],0 /
+-- jne / test eax,0x1000 / jne / test al,al / jns / cmp word [organism],0 / jne` (then the height
+-- check at +0x38) and its loop step `add ebp,1 / cmp ebp,[esp+0x10]`.
+K.TILE_LOGIC, K.TILE_ORGANISM = 0x165160, 0x1DB590
+K.OBJECT_BITS = 0x10001F00
+K.AOB_TERRAIN_NEXT = "8B 4D F0 83 C1 01 89 4D F0 8B 55 F0 3B 55 F8 0F 8D"
+K.TERRAIN_NEXT = { size = 9 }
+K.OBJECT_CHECKS_REACH, K.OBJECT_CHECK_COUNT = 0x1B00, 44
+K.AOB_LAND_OBJECTS = "A9 00 05 00 10 0F 85 ? ? ? ? 66 83 BC 77 ? ? ? ? 00 0F 85"
+K.LAND_OBJECTS = { size = 11, ok = 0x38 }
+K.AOB_LAND_NEXT = "83 C5 01 3B 6C 24 10 0F 8C ? ? ? ? 5E 5F 5D 5B 59 C2 0C 00"
+K.LAND_NEXT = { size = 7 }
+K.BELOW_OBJECTS_LABEL, K.BELOW_OBJECTS_WIDTH = "Below objects", 96
+-- placeRock: `and dword [esi+eax*4+LOGIC],0x1FC1FFB6 / mov byte [esi+eax+DECORATION],0 / or dword
+-- [..],0x80` (the ground back to plain earth, then rocky).
+K.AOB_ROCK_GROUND = "81 A4 86 ? ? ? ? B6 FF C1 1F C6 84 06 ? ? ? ? 00 81 8C 86 ? ? ? ? 80 00 00 00"
+K.ROCK_GROUND = { size = 19, logic = 3, kept = 7, decoration = 14 }
+K.ROCK_GROUND_ENTRY = K.ROCK_VARIANTS + 3        -- the rock panel's Reset ground box
+K.ROCK_GROUND_LABEL = "Reset ground"
+K.ROCK_GROUND_WIDTH = 90
 K.LOWERED_WATER = K.RIVER_TERRAIN
 -- raiseLand and useLevelBrush first lift a river tile back to its base height (`test [LOGIC],
 -- 0x100000 / je / add byte [HEIGHT],8`); raiseLand, createPlateau, useLevelBrush and

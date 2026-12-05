@@ -308,3 +308,11 @@ cat_castle_placement: Castle placement
 cat_players_walls_moats: Players, walls and moats
 cat_painting_corrections: Painting and corrections
 cat_map_layout: Map layout and settings
+map_settings_path_views_in_games: 'Alt+D path views in games'
+map_settings_path_views_in_games_tooltip: 'Alt+D switches between the normal, Connect and Path linkage views during a match too, not only in the map editor.'
+textures_below_objects: 'Paint textures below objects'
+textures_below_objects_tooltip: 'Adds a Below objects box to the ground and water texture menus. Ticked, textures also paint under trees, rocks and buildings.'
+rocks_tile_tools: 'Enable tile and Disable tile tools'
+rocks_tile_tools_tooltip: 'Adds two buttons under the Rocks menu (green X, red X). They switch map tiles on or off with the current brush size. Enable only works inside the chosen map size.'
+rocks_ground_toggle: 'Reset ground box for rocks'
+rocks_ground_toggle_tooltip: 'Adds a Reset ground box to the rock variant row. Unticked, placed rocks keep the ground texture under them.'

@@ -308,3 +308,11 @@ cat_castle_placement: 城堡放置
 cat_players_walls_moats: 玩家、城墙与护城河
 cat_painting_corrections: 绘制与修正
 cat_map_layout: 地图布局与设置
+map_settings_path_views_in_games: '对局中 Alt+D 路径视图'
+map_settings_path_views_in_games_tooltip: 'Alt+D 在对局中也能切换普通、连接和路径链接视图，不只在地图编辑器中。'
+textures_below_objects: '在物体下方绘制纹理'
+textures_below_objects_tooltip: '在地面和水面纹理菜单中加入 Below objects 复选框。勾选后，纹理也会画到树木、岩石和建筑下面。'
+rocks_tile_tools: '启用格子和禁用格子工具'
+rocks_tile_tools_tooltip: '在岩石菜单下方加入两个按钮（绿色 X、红色 X）。它们按当前笔刷大小启用或禁用地图格子。启用只在所选地图大小范围内有效。'
+rocks_ground_toggle: '岩石的重置地面复选框'
+rocks_ground_toggle_tooltip: '在岩石变体栏中加入 Reset ground 复选框。取消勾选时，放置的岩石保留其下方的地面纹理。'

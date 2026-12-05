@@ -2600,6 +2600,104 @@ pop edx
 jmp BACK
 ]]
 
+-- 54.1 Below objects. objectSave (eax = the tile, ecx = TileMapState): the tile's wall, keep and
+-- building flags (rocky as well under a rock) and its wall owner, kept for objectRestore, which
+-- puts them back once the tile is painted. Nothing is kept for a tile without them.
+templates.objectSave = [[
+pushad
+cmp eax,[SAVED_TILE]
+je save_done
+mov edx,[ecx+eax*4+LOGIC]
+and edx,OBJECT_BITS
+movsx ebx,word [ecx+eax*2+ORGANISM]
+cmp ebx,FIRST_ROCK
+jl save_rock_done
+or edx,ROCKY
+save_rock_done:
+test edx,edx
+jz save_done
+mov [SAVED_TILE],eax
+mov [SAVED_BITS],edx
+mov [SAVED_MAP],ecx
+movzx edx,byte [ecx+eax+WALL_OWNER]
+mov [SAVED_OWNER],edx
+save_done:
+popad
+ret
+]]
+templates.objectRestore = [[
+pushad
+mov eax,[SAVED_TILE]
+cmp eax,-1
+je restore_done
+mov ecx,[SAVED_MAP]
+mov edx,[SAVED_BITS]
+or [ecx+eax*4+LOGIC],edx
+mov edx,[SAVED_OWNER]
+mov [ecx+eax+WALL_OWNER],dl
+mov dword [SAVED_TILE],-1
+restore_done:
+popad
+ret
+]]
+-- One of setTerrain's object tests (its first 6 bytes, `mov r,[ebp+0xC] / mov r,[ebp-0x20]`,
+-- are ORIGINAL_1 / ORIGINAL_2): passed with Below objects ticked.
+templates.terrainObjects = [[
+cmp byte [ALLOW],0
+je objects_plain
+push eax
+push ecx
+mov eax,[ebp+0xC]
+mov ecx,[ebp-0x20]
+call SAVE
+pop ecx
+pop eax
+jmp OK
+objects_plain:
+dd ORIGINAL_1
+dw ORIGINAL_2
+jmp BACK
+]]
+templates.terrainNext = [[
+call PUT_BACK
+mov ecx,[ebp-0x10]
+add ecx,1
+mov [ebp-0x10],ecx
+jmp BACK
+]]
+-- setLand's object tests (esi = the tile, edi = TileMapState, eax = its flags).
+templates.landObjects = [[
+cmp byte [ALLOW],0
+je land_plain
+push eax
+push ecx
+mov eax,esi
+mov ecx,edi
+call SAVE
+pop ecx
+pop eax
+jmp OK
+land_plain:
+test eax,0x10000500
+jne NEXT
+jmp BACK
+]]
+templates.landNext = [[
+call PUT_BACK
+add ebp,1
+cmp ebp,[esp+0x10]
+jmp BACK
+]]
+-- 54.2: placeRock resets the ground only with Reset ground ticked.
+templates.rockGround = [[
+cmp byte [RESET],0
+je rock_ground_kept
+and dword [esi+eax*4+LOGIC],KEPT
+mov byte [esi+eax+DECORATION],0
+rock_ground_kept:
+jmp BACK
+]]
+
 -- Every-frame item of the heights menu: PAD while COUNT is not 0 (a whole rock to move) or the
 -- equalize tool is chosen (its invert key).
 templates.heightTick = [[

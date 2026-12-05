@@ -177,14 +177,37 @@ local function buildTable(G, O, bins)
   if O.waterDecorations and G.blockEnd[K.WATER] ~= nil then
     for _, decoration in ipairs(K.WATER_DECORATIONS) do insert(G.blockEnd[K.WATER], "water" .. decoration.command) end
   end
+  local rockEntries = O.rockGround and K.ROCK_GROUND_ENTRY or K.ROCK_VARIANTS + 2
   for _, tab in ipairs(rockTabs) do
-    for v = 1, K.ROCK_VARIANTS + 2 do insert(G.blockEnd[tab], "rock" .. tab .. "/" .. v) end
+    for v = 1, rockEntries do insert(G.blockEnd[tab], "rock" .. tab .. "/" .. v) end
     insert(G.blockEnd[tab], "rockPanel" .. tab)
   end
   for _, tab in ipairs(boxTabs) do insert(G.blockEnd[tab], "invisible" .. tab) end
   if O.lostRocks then
     for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do
       if G.blockEnd[tab] ~= nil then insert(G.blockEnd[tab], "lostRocks" .. tab) end
+    end
+  end
+  local tileKinds, belowKinds = { "tileTick" }, {}
+  if O.tileTools then
+    insert(MAP_CLICK_ITEM, "tileTick")
+    for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do
+      if G.blockEnd[tab] ~= nil then
+        for _, kind in ipairs({ "tileOn" .. tab, "tileOff" .. tab }) do
+          insert(G.blockEnd[tab], kind)
+          tileKinds[#tileKinds + 1] = kind
+        end
+      end
+    end
+  end
+  if O.belowObjects then
+    for _, tab in ipairs({ TEXTURES, K.WATER }) do
+      if G.blockEnd[tab] ~= nil then
+        for _, kind in ipairs({ "below" .. tab, "belowPanel" .. tab }) do
+          insert(G.blockEnd[tab], kind)
+          belowKinds[#belowKinds + 1] = kind
+        end
+      end
     end
   end
 
@@ -673,7 +696,7 @@ local function buildTable(G, O, bins)
     if not wanted then return end
     local counts = { places = #places, tooltips = #tooltips, guarded = #guarded }
     local ok, problem = pcall(fn, { G = G, O = O, data = data, added = added, button = button, places = places,
-      tooltips = tooltips, guarded = guarded })
+      tooltips = tooltips, guarded = guarded, newTable = newTable, moved = moved })
     if ok then return true end
     log(ERROR, message)
     log(WARNING, tostring(problem))
@@ -695,6 +718,8 @@ local function buildTable(G, O, bins)
     end
   end
   extra(#bins > 0, function(M) C.animalsMenu(M, bins) end, binKinds, "The animal removal buttons are off.")
+  extra(O.tileTools, C.tileTools, tileKinds, "Enable tile and Disable tile are off.")
+  data.belowPanel = extra(O.belowObjects, C.belowObjectsPanel, belowKinds, "Textures below objects is off.")
   local eraserKinds = { "eraserPanel" }
   for i = 1, #K.ERASER_MODES do eraserKinds[#eraserKinds + 1] = "eraserMode" .. i end
   data.eraserChoice = extra(O.eraserChoice, C.eraserMenu, eraserKinds, "The eraser mode panel is off.")
@@ -808,9 +833,17 @@ local function buildTable(G, O, bins)
     local rockPicture = makeRockPictures(G)
     for _, tab in ipairs(rockTabs) do
       local panel = { items = {}, rocks = {}, info = added.info }
-      for v = 1, K.ROCK_VARIANTS + 2 do
+      if O.rockGround and data.rockGround == nil then
+        data.rockGround = core.allocate(4, true)
+        core.writeByte(data.rockGround, 1)         -- the game's way: on
+      end
+      for v = 1, rockEntries do
         local into = added["rock" .. tab .. "/" .. v]
-        plainButton(into, click)
+        if v == K.ROCK_GROUND_ENTRY then
+          plainButton(into, core.allocateAssembly(templates.flip, { FLAG = data.rockGround }))
+        else
+          plainButton(into, click)
+        end
         panel.rocks[v] = into
         panel.items[#panel.items + 1] = into
         guarded[#guarded + 1] = into

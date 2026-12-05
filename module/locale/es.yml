@@ -308,3 +308,11 @@ cat_castle_placement: Colocación del castillo
 cat_players_walls_moats: Jugadores, muros y fosos
 cat_painting_corrections: Pintura y correcciones
 cat_map_layout: Diseño y ajustes del mapa
+map_settings_path_views_in_games: 'Vistas de rutas con Alt+D en partida'
+map_settings_path_views_in_games_tooltip: 'Alt+D cambia entre las vistas normal, Conexión y Enlace de rutas también durante una partida, no solo en el editor de mapas.'
+textures_below_objects: 'Pintar texturas bajo objetos'
+textures_below_objects_tooltip: 'Añade una casilla Below objects a los menús de texturas de suelo y agua. Marcada, las texturas también se pintan bajo árboles, rocas y edificios.'
+rocks_tile_tools: 'Herramientas Activar y Desactivar casilla'
+rocks_tile_tools_tooltip: 'Añade dos botones bajo el menú Rocas (X verde, X roja). Activan o desactivan casillas del mapa con el tamaño de pincel actual. Activar solo funciona dentro del tamaño de mapa elegido.'
+rocks_ground_toggle: 'Casilla Restablecer suelo para rocas'
+rocks_ground_toggle_tooltip: 'Añade una casilla Reset ground a la fila de variantes de rocas. Desmarcada, las rocas colocadas conservan la textura del suelo.'

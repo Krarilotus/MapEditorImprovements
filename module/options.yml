@@ -165,6 +165,14 @@ options:
       type: boolean
       value: false
     header: '{{textures_mask_by_type}}'
+  - url: map-editor-improvements.textures.below_objects
+    name: map-editor-improvements-textures-below-objects
+    text: '{{textures_below_objects_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{textures_below_objects}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -248,6 +256,23 @@ options:
       type: boolean
       value: false
     header: '{{rocks_remove_lost}}'
+  - url: map-editor-improvements.rocks.tile_tools
+    name: map-editor-improvements-rocks-tile-tools
+    text: '{{rocks_tile_tools_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{rocks_tile_tools}}'
+  - url: map-editor-improvements.rocks.ground_toggle
+    name: map-editor-improvements-rocks-ground-toggle
+    text: '{{rocks_ground_toggle_tooltip}}'
+    enabled: map-editor-improvements.rocks.variants == true
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{rocks_ground_toggle}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -1180,6 +1205,14 @@ options:
     name: map-editor-improvements-map-settings-size-refresh
     text: '{{map_settings_size_refresh}}'
     tooltip: '{{map_settings_size_refresh_tooltip}}'
+    display: Switch
+    contents:
+      type: boolean
+      value: false
+  - url: map-editor-improvements.map_settings.path_views_in_games
+    name: map-editor-improvements-map-settings-path-views-in-games
+    text: '{{map_settings_path_views_in_games}}'
+    tooltip: '{{map_settings_path_views_in_games_tooltip}}'
     display: Switch
     contents:
       type: boolean

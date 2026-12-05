@@ -33,7 +33,7 @@ local function hasMenuOptions(O)
     or O.textures or O.variants or O.herds or O.invisibleRocks or O.noStacking or O.noHeightsIron or O.waterDecorations
     or O.undo or O.pipette or O.treePreview or O.maxHeight or O.heightTools or O.lostRocks
     or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
-    or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced
+    or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced or O.tileTools or O.belowObjects or O.rockGround
 end
 
 local function enableMenu(self, O)
@@ -101,6 +101,20 @@ local function enableMenu(self, O)
   if data.rockTabs > 0 then patchRocks(self, G, data) end
   if O.herds then patchHerds(self, G, data) end
   if O.invisibleRocks then C.patchInvisibleRocks(self, data) end
+  if data.belowPanel then
+    local ok, problem = pcall(C.patchBelowObjects, self, data)
+    if not ok then
+      log(ERROR, "Textures below objects is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
+  if data.rockGround ~= nil then
+    local ok, problem = pcall(C.patchRockGround, self, data.rockGround)
+    if not ok then
+      log(ERROR, "The Reset ground box does nothing; placed rocks reset the ground.")
+      log(WARNING, tostring(problem))
+    end
+  end
   if data.mask ~= nil then
     local ok, problem = pcall(C.patchTextureMask, self, G, data)
     if not ok then
