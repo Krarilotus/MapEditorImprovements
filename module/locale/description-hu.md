@@ -2,4 +2,4 @@
 
 Több eszköz terepformáláshoz és várépítéshez a térképszerkesztőben. Helyezz el új változatokat, forgass támogatott épületeket, másolj terepet pipettával és vonj vissza lépéseket. Válaszd ki a kívánt eszközöket a Kényelmi funkciók → Térképszerkesztő alatt.
 
-Kapcsold be a Custom Hotkeys modult is, hogy átállíthasd a szerkesztő billentyűit.
+A Custom Hotkeys modullal a szerkesztő billentyűit játékban a Beállítások > Egyéni gyorsbillentyűk alatt módosíthatod.
