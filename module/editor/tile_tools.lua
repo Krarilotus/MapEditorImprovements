@@ -93,6 +93,7 @@ function C.tileTools(M)
     local count = rd32(R.brushSizes + rd32(T + R.brushField) * 4)
     local base, size = tileOf(x, y), rd32(sizeWord)
     local changed = {}
+    local skipped = { off = 0, building = 0, blocked = 0, outside = 0 }
     if O.undo ~= nil then O.undo.beginEdit() end
     for i = 0, count - 1 do
       tileForBrush(T, 1, i, out, out + 4, base, y)
@@ -109,6 +110,12 @@ function C.tileTools(M)
               wr32(T + R.logic + tile * 4, logic | K.TILE_OFF_FLAG)
               core.writeByte(at, 0)
               changed[#changed + 1] = { tile, ty }
+            elseif not (rd8(at) ~= 0 or logic & K.MAP_BORDER == 0) then
+              skipped.off = skipped.off + 1
+            elseif rd16(T + K.TMS.building + tile * 2) ~= 0 then
+              skipped.building = skipped.building + 1
+            else
+              skipped.blocked = skipped.blocked + 1
             end
           elseif C.tileInsideSize(size, ty, tile) and (rd8(at) == 0 or logic & K.MAP_BORDER ~= 0) then
             wr32(T + R.logic + tile * 4, logic & ~K.MAP_BORDER & 0xFFFFFFFF)
@@ -117,6 +124,11 @@ function C.tileTools(M)
           end
         end
       end
+    end
+    if tool == K.TILE_OFF_TOOL then
+      log(INFO, string.format("Disable tile at %d,%d: brush of %d tiles, %d disabled, skipped: %d already off, "
+        .. "%d under a building, %d under walls or a keep, %d outside the map", x, y, count, #changed,
+        skipped.off, skipped.building, skipped.blocked, count - #changed - skipped.off - skipped.building - skipped.blocked))
     end
     if #changed == 0 then return end
     for _, at in ipairs(changed) do links(R.pathFinding, at[2], at[1]) end
