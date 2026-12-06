@@ -57,7 +57,7 @@ heights_max_height_tooltip: Válaszd a „Max Height” gombot a Min. magasság 
 heights_tool_options: Magasságecset vezérlői
 heights_tool_options_tooltip: Válassz egy Magasságok eszközt a tartomány, erősség, terepvédelem és sziklakezelés beállításához a menü felett.
 heights_invert_key: Lenyomva tartva megfordítja a Kiegyenlítést
-heights_invert_key_tooltip: A Kiegyenlítés eszköznél tartsd lenyomva ezt a billentyűt a terep érdesítéséhez, majd engedd fel, ha ismét simítani szeretnél.
+heights_invert_key_tooltip: A Kiegyenlítés eszköznél tartsd lenyomva ezt a billentyűt a terep érdesítéséhez, majd engedd fel, ha ismét simítani szeretnél. A Custom Hotkeys modullal a betű- és F-billentyűt a Beállítások > Egyéni gyorsbillentyűk alatt módosíthatod.
 heights_absolute: 'Beállított magasságok és előbeállítások'
 heights_absolute_tooltip: 'Válaszd a Min. magasság, a Max. magasság vagy egy fennsík eszközt, hogy a menü fölött beállítsd a magasságát (0-255), vagy jelöld be a Magasság hozzáadása négyzetet, hogy ennyivel emeld a talajt. Tíz előbeállítás a Min. magassághoz hasonlóan működik.'
 heights_presets: 'Magasság-előbeállítások'
@@ -124,7 +124,7 @@ pipette_enabled_tooltip: Kattints az ecsetméret feletti pipettára, válassz Ma
 pipette_select_key: Pipetta gyorsbillentyűje
 pipette_select_key_tooltip: Újra megnyomva módot vált, vagy rendeld hozzá a Pipettát a Beállítások > Egyéni gyorsbillentyűk alatt.
 pipette_read_key: Lenyomva tartva másik mezőről vesz mintát
-pipette_read_key_tooltip: Tartsd lenyomva ezt a billentyűt, amikor a pipettával új forrásmezőre kattintasz.
+pipette_read_key_tooltip: Tartsd lenyomva ezt a billentyűt, amikor a pipettával új forrásmezőre kattintasz. A Custom Hotkeys modullal a betű- és F-billentyűt a Beállítások > Egyéni gyorsbillentyűk alatt módosíthatod.
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C

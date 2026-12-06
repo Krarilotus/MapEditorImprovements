@@ -683,7 +683,7 @@ function C.heightsMenu(M)
     -- equalize tool is chosen: its invert key (inverts while held, unless Invert is ticked).
     local settle = C.rockSettler(G, R, H)
     local key = O.invertKey ~= nil and keyCode(O.invertKey) or nil
-    local invertHeld = actions.hold("equalize-invert")
+    local invertHeld = actions.hold("equalize-invert", O.invertKey, function() return down(key) end)
     -- The presets as Custom Hotkeys actions (unbound until the player binds them).
     local hotkeys = H.setEnabled and actions.provider() or nil
     if hotkeys ~= nil then
@@ -714,7 +714,7 @@ function C.heightsMenu(M)
         end
         if rd32(H.count) ~= 0 then settle() end
         local held = rd32(G.subtype) == K.EQUALIZE_TOOL and rd32(R.menuGuard) == -1
-          and (invertHeld() or (key ~= nil and down(key)))
+          and invertHeld()
         if held and not H.keyInvert and rd32(H.invert) == 0 then
           wr32(H.invert, 1)
           H.keyInvert = true
