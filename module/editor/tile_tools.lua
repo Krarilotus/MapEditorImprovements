@@ -39,21 +39,7 @@ local wr16 = memory.wr16
 local makePanel = require("editor.ui").makePanel
 local patchJump = require("editor.menu_install").patchJump
 
----------------------------------------------------------------------------------------
--- 52: the path views (Alt + D) in games too
----------------------------------------------------------------------------------------
-
--- The Alt + D case takes the map view always, the game view only in the map editor
--- (`cmp [game mode],1 / jne <leave>`): that jne goes.
-function C.patchPathViews(self)
-  local site = scan(K.AOB_PATH_VIEW_KEY, "the Alt + D view key") + K.PATH_VIEW_KEY.site
-  expectBytes(site, { 0x0F, 0x85 }, "the Alt + D view key")
-  self.saved = self.saved or {}
-  table.insert(self.saved, { address = site, bytes = core.readBytes(site, K.PATH_VIEW_KEY.size) })
-  local nops = {}
-  for i = 1, K.PATH_VIEW_KEY.size do nops[i] = 0x90 end
-  core.writeCode(site, nops)
-end
+-- (52, the path views in games: editor/ingame.lua)
 
 ---------------------------------------------------------------------------------------
 -- 53: Enable tile and Disable tile, a second row in the Rocks menu

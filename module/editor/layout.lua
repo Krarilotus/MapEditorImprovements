@@ -25,11 +25,11 @@ local DEFAULTS = {
     keep_parts = false, damaged_walls = false, moat_kinds = false, moat_on_marsh = false,
     moat_removal_keeps_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
     all_keeps = false, player_zero = false, keep_crests = false, keep_ground = false, rotation = false, unit_colour = false,
-    wall_tools = false },
+    wall_tools = false, menus_in_games = false, player_select_in_games = false },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
-    path_views_in_games = false },
+    path_views_in_games = false, editor_pause_in_games = false },
   heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
     ford_depth = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
@@ -861,7 +861,33 @@ K.FORD_TERRAIN = 0x200000
 -- 52: the Alt + D view key, `cmp eax,0xE / jne <leave> / cmp [game mode],1 / jne <leave> / mov eax,
 -- [view] / add eax,ebp / cmp eax,2`: the second jne (game view outside the map editor) goes.
 K.AOB_PATH_VIEW_KEY = "83 F8 0E 0F 85 ? ? ? ? 39 2D ? ? ? ? 0F 85 ? ? ? ? A1 ? ? ? ? 03 C5 83 F8 02"
-K.PATH_VIEW_KEY = { site = 15, size = 6 }
+K.PATH_VIEW_KEY = { gate = 9, size = 12 }    -- `cmp [GameMode2],ebp / jne leave`
+-- 55-57: editor tools in single player games. Alt + H: `cmp [GameMode2],ebp / jne leave / xor
+-- eax,eax / cmp [pause],eax / sete al / mov [pause],eax`; processGameTick's `cmp [GameMode2],1 /
+-- jne <past the pause test> / cmp [pause],0 / jne <return>`; the main buttons renderer's
+-- `cmp esi,0x1B / jne / cmp ecx,6 / je / cmp ecx,ebx / je show / cmp ecx,6 / jne hide` for the
+-- editor tab buttons; its `cmp ecx,ebx / jne hide / cmp esi,-0x64 / jle / mov eax,-9 / sub eax,esi`
+-- for the player shields; the click handler's `cmp [GameMode2],ebx / jne leave / cmp esi,-0x64`.
+-- The game kind: the Alt key handler's `mov eax,[kind] / test eax,eax / je / cmp eax,0x63 / je`.
+K.AOB_HOLD_KEY = "39 2D ? ? ? ? 0F 85 ? ? ? ? 33 C0 39 05 ? ? ? ? 0F 94 C0 A3"
+K.HOLD_KEY = { size = 12, editor = 2 }
+K.AOB_TICK_PAUSE = "83 3D ? ? ? ? 01 75 0D 83 3D ? ? ? ? 00 0F 85 ? ? ? ? B9"
+K.TICK_PAUSE = { size = 9 }
+K.AOB_EDITOR_TABS = "83 FE 1B 75 0E 83 F9 06 74 6D 3B CB 74 05 83 F9 06 75 37"
+K.EDITOR_TABS = { gate = 10, size = 9 }
+K.OTHER_EDITOR = 6                       -- GameMode2 that shows the editor tabs too
+K.AOB_SHIELD_DRAW = "3B CB 0F 85 ? ? ? ? 83 FE 9C 7E ? B8 F7 FF FF FF 2B C6"
+K.SHIELD_DRAW = { size = 8 }
+K.AOB_SHIELD_CLICK = "39 1D ? ? ? ? 0F 85 ? ? ? ? 83 FE 9C 7E ? 89 3D"
+K.SHIELD_CLICK = { size = 12 }
+K.LAST_SHIELD_PARAM = -0x64              -- shields: params -10 .. -17, above this
+K.AOB_GAME_KIND = "A1 ? ? ? ? 85 C0 0F 84 ? ? ? ? 83 F8 63 0F 84 ? ? ? ? 55 6A 16"
+K.GAME_KIND_OPERAND = 1
+K.SKIRMISH_KIND = 0x63
+-- The Select Player toggle: on the advisor's hood, right of and above the minimap's top right
+-- corner (minimap 571, 465, 126 x 126); chosen: the shield picture the game shows for the
+-- chosen player (+8).
+K.PLAYER_TOGGLE = { x = 700, y = 430, width = 32, height = 32, chosen = 8 }
 -- 53: Enable tile and Disable tile, tools of the module's own (ids no game click handler knows,
 -- like the pipette's). A disabled tile has the border flag 0x10 and its on/off byte 0: the map
 -- load turns every tile with 0x10 or 0x20 off (the viewport's border tweak), so it stays off.

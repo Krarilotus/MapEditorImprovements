@@ -309,10 +309,16 @@ cat_players_walls_moats: Oyuncular, surlar ve hendekler
 cat_painting_corrections: Boyama ve düzeltmeler
 cat_map_layout: Harita düzeni ve ayarları
 map_settings_path_views_in_games: 'Oyunda Alt+D yol görünümleri'
-map_settings_path_views_in_games_tooltip: 'Alt+D yalnızca harita düzenleyicide değil, maç sırasında da normal, Bağlantı ve Yol bağlantısı görünümleri arasında geçiş yapar.'
+map_settings_path_views_in_games_tooltip: 'Alt+D yalnızca harita düzenleyicide değil, maç sırasında da normal, Bağlantı ve Yol bağlantısı görünümleri arasında geçiş yapar. Yalnızca tek oyunculu.'
 textures_below_objects: 'Dokuları nesnelerin altına boya'
 textures_below_objects_tooltip: 'Zemin ve su doku menülerine Below objects kutusu ekler. İşaretliyken dokular ağaç, kaya ve binaların altına da boyanır.'
 rocks_tile_tools: 'Kare açma ve kapatma araçları'
 rocks_tile_tools_tooltip: 'Kayalar menüsünün altına iki düğme ekler (yeşil X, kırmızı X). Geçerli fırça boyutuyla harita karelerini açar veya kapatır. Açma yalnızca seçili harita boyutu içinde çalışır.'
 rocks_ground_toggle: 'Kayalar için Zemini sıfırla kutusu'
 rocks_ground_toggle_tooltip: 'Kaya varyant satırına Reset ground kutusu ekler. İşaretsizken yerleştirilen kayalar altlarındaki zemin dokusunu korur.'
+map_settings_editor_pause_in_games: 'Oyunda Alt+H düzenleyici duraklatması'
+map_settings_editor_pause_in_games_tooltip: 'Alt+H maçı harita düzenleyicideki gibi duraklatır: birimler ve binalar yine seçilip yerleştirilebilir, görünümü döndürmek veya düzleştirmek duraklatmayı bozmaz. Yalnızca tek oyunculu.'
+castle_menus_in_games: 'Oyunda birim ve harabe menüleri'
+castle_menus_in_games_tooltip: 'İnşa menüsü maç sırasında düzenleyicinin Avrupa birimleri, Arap birimleri ve harabeler sekmelerini gösterir; test için yerleştirilebilir. Yalnızca tek oyunculu.'
+castle_player_select_in_games: 'Oyunda oyuncu seçimi'
+castle_player_select_in_games_tooltip: 'Mini haritanın üstünde danışmanın başlığındaki arma, maç sırasında düzenleyicinin oyuncu armalarını gösterir. Bir armaya tıklayınca o oyuncu olarak oynarsın. Yalnızca tek oyunculu.'

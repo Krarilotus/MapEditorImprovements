@@ -895,7 +895,7 @@ function C.enable(self, O)
     end
   end
   if O.buildingCounts or O.towerRuins or O.armyExtras or O.statues or barrierGM or O.keepParts or O.damagedWalls
-      or O.undo or O.moatKinds or O.ruinedCathedral or O.rotation then
+      or O.undo or O.moatKinds or O.ruinedCathedral or O.rotation or O.playerSelect then
     local newTable
     C.owner = self                         -- for patches made while the table is built
     newTable, data = C.build(G, B, O, barrierGM)
@@ -929,6 +929,8 @@ function C.enable(self, O)
   try(O.moatKinds or O.moatRemoval, C.patchMoatModes, "The moat terrain and placement changes are off.", O.moatKinds, O.moatRemoval)
   try(O.moatOnMarsh, C.patchMoatMarsh, "Placing moats on marsh is off.")
   try(O.variantPanels, C.patchVariantLocks, "Locking the chosen building variant is off.", G)
+  try(data ~= nil and data.playerSelectReady, C.patchPlayerSelect, "Select Player in games is off.",
+    data and data.playerSelect)
 end
 
 return true

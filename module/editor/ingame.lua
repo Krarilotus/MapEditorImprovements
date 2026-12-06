@@ -1,0 +1,201 @@
+local layout = require("editor.layout")
+local templates = layout.templates
+local ITEM_TYPE = layout.ITEM_TYPE
+local ITEM_X = layout.ITEM_X
+local ITEM_Y = layout.ITEM_Y
+local ITEM_WIDTH = layout.ITEM_WIDTH
+local ITEM_HEIGHT = layout.ITEM_HEIGHT
+local ITEM_ACTION = layout.ITEM_ACTION
+local ITEM_PARAM = layout.ITEM_PARAM
+local ITEM_RENDER = layout.ITEM_RENDER
+local ITEM_RENDER_TYPE = layout.ITEM_RENDER_TYPE
+local ITEM_IMAGE = layout.ITEM_IMAGE
+local ITEM_TEXT = layout.ITEM_TEXT
+local ITEM_CONTROL = layout.ITEM_CONTROL
+local ITEM_HIDDEN = layout.ITEM_HIDDEN
+local TYPE_EVERY_FRAME = layout.TYPE_EVERY_FRAME
+local TYPE_CLICKABLE = layout.TYPE_CLICKABLE
+local TYPE_GROUP_MEMBER_MASK = layout.TYPE_GROUP_MEMBER_MASK
+local TYPE_GROUP_MEMBER = layout.TYPE_GROUP_MEMBER
+local RENDER_SIMPLE = layout.RENDER_SIMPLE
+local IMAGE_INDEX_MASK = layout.IMAGE_INDEX_MASK
+local IMAGE_SIZE = layout.IMAGE_SIZE
+local MENU_X = layout.MENU_X
+local MENU_Y = layout.MENU_Y
+local MENU_SCROLL = layout.MENU_SCROLL
+local K = layout.K
+local C = layout.C
+local memory = require("editor.memory")
+local scan = memory.scan
+local item = memory.item
+local rd32 = memory.rd32
+local rd8 = memory.rd8
+local wr32 = memory.wr32
+local wr16 = memory.wr16
+local makeSpriteBoxes = require("editor.sprites").makeSpriteBoxes
+local patchJump = require("editor.menu_install").patchJump
+
+---------------------------------------------------------------------------------------
+-- 52, 55, 56, 57: editor tools in single player games
+---------------------------------------------------------------------------------------
+
+-- The editor flag (GameMode2, 1 in the map editor) and the kind of game (currentGameMode). The
+-- game's own test for a multiplayer game, in its Alt key handler: the kind is neither 0
+-- (campaign missions, custom scenarios) nor 99 (skirmish, Crusader trail).
+local modes
+function C.resolveModes()
+  if modes == nil then
+    local hold = scan(K.AOB_HOLD_KEY, "the Alt + H pause key")
+    modes = { editor = rd32(hold + K.HOLD_KEY.editor),
+      game = rd32(scan(K.AOB_GAME_KIND, "the game kind") + K.GAME_KIND_OPERAND) }
+  end
+  return modes
+end
+
+function C.singlePlayer()
+  local M = C.resolveModes()
+  local kind = rd32(M.game)
+  return kind == 0 or kind == K.SKIRMISH_KIND
+end
+
+local always
+local function alwaysOn()
+  if always == nil then
+    always = core.allocate(4, true)
+    core.writeByte(always, 1)
+  end
+  return always
+end
+
+local function signed(v)
+  v = v & 0xFFFFFFFF
+  return v >= 0x80000000 and v - 0x100000000 or v
+end
+
+-- An editor-only test (`cmp [GameMode2],1 / jne leave` or the like, size bytes at site) that
+-- also passes in single player games while the byte at allow is not 0. shields: the test
+-- passes in games for the player shields only (param in esi above K.LAST_SHIELD_PARAM).
+local function gate(self, site, size, go, leave, allow, otherEditor, shields)
+  local M = C.resolveModes()
+  patchJump(self, site, size, C.assemble(shields and "shieldGate" or "singlePlayerGate", {
+    EDITOR = M.editor, MAP_EDITOR = K.MAP_EDITOR, OTHER_EDITOR = otherEditor or K.MAP_EDITOR,
+    ALLOW = allow, GAME_MODE = M.game, SKIRMISH = K.SKIRMISH_KIND, LAST_SHIELD = K.LAST_SHIELD_PARAM,
+    GO = go, NOT_HERE = leave,
+  }))
+end
+
+-- 52: the Alt + D case takes the game view only in the map editor (`cmp [GameMode2],ebp /
+-- jne leave`, ebp = 1).
+function C.patchPathViews(self)
+  local site = scan(K.AOB_PATH_VIEW_KEY, "the Alt + D view key") + K.PATH_VIEW_KEY.gate
+  local after = site + K.PATH_VIEW_KEY.size
+  gate(self, site, K.PATH_VIEW_KEY.size, after, after + signed(rd32(after - 4)), alwaysOn())
+end
+
+-- 57: Alt + H toggles the editor pause only in the map editor, and processGameTick skips the
+-- tick for it only there (`cmp [GameMode2],1 / jne <no pause test>`).
+function C.patchEditorPause(self)
+  local key = scan(K.AOB_HOLD_KEY, "the Alt + H pause key")
+  local H = K.HOLD_KEY
+  gate(self, key, H.size, key + H.size, key + H.size + signed(rd32(key + H.size - 4)), alwaysOn())
+  local tick = scan(K.AOB_TICK_PAUSE, "the game tick's pause test")
+  local T = K.TICK_PAUSE
+  gate(self, tick, T.size, tick + T.size, tick + T.size + (rd8(tick + T.size - 1) & 0xFF), alwaysOn())
+end
+
+-- 55: the main buttons' renderer shows the European units, Arabian units and ruins tab buttons
+-- (params 26, 29, 27) only for GameMode2 1 or 6 (`cmp ecx,ebx / je show / cmp ecx,6 / jne hide`).
+function C.patchEditorTabs(self)
+  local site = scan(K.AOB_EDITOR_TABS, "the editor tab buttons") + K.EDITOR_TABS.gate
+  local after = site + K.EDITOR_TABS.size
+  gate(self, site, K.EDITOR_TABS.size, after, after + (rd8(after - 1) & 0xFF), alwaysOn(), K.OTHER_EDITOR)
+end
+
+-- 56: the player shields beside the minimap, drawn and clicked in games too while the Select
+-- Player toggle (flag) is on. The renderer's `cmp ecx,ebx / jne hide` and the click handler's
+-- `cmp [GameMode2],ebx / jne leave` for params up to -10.
+function C.patchPlayerSelect(self, flag)
+  local draw = scan(K.AOB_SHIELD_DRAW, "the player shield renderer")
+  local D = K.SHIELD_DRAW
+  gate(self, draw, D.size, draw + D.size, draw + D.size + signed(rd32(draw + D.size - 4)), flag, nil, true)
+  local click = scan(K.AOB_SHIELD_CLICK, "the player shield clicks")
+  local S = K.SHIELD_CLICK
+  gate(self, click, S.size, click + S.size, click + S.size + signed(rd32(click + S.size - 4)), flag, nil, true)
+end
+
+-- The patches made at start, each on its own.
+function C.enableInGame(self, wanted)
+  local function try(on, patch, message)
+    if not on then return end
+    local ok, problem = pcall(patch, self)
+    if not ok then
+      log(ERROR, message)
+      log(WARNING, tostring(problem))
+    end
+  end
+  try(wanted.pathViews, C.patchPathViews, "The path views in games are off.")
+  try(wanted.pause, C.patchEditorPause, "The editor pause in games is off.")
+  try(wanted.tabs, C.patchEditorTabs, "The unit and ruin menus in games are off.")
+end
+
+-- 56: the Select Player toggle, on the advisor's hood right above the minimap's top right
+-- corner, in single player games only. It shows the local player's shield (the chosen look
+-- while on). M: { G, B, data, added, guarded }.
+function C.playerSelect(M)
+  local G, B, data, added = M.G, M.B, M.data, M.added
+  local flag = data.playerSelect
+  local modes = C.resolveModes()
+  local player = rd32(scan(K.AOB_PLAYER_CHOICE, "the player shields") + K.PLAYER_CHOICE.current)
+  local shields = {}
+  for i = 0, B.count - 1 do
+    local param = signed(rd32(item(B.table, i, ITEM_PARAM)))
+    if (rd32(item(B.table, i, ITEM_TYPE)) & TYPE_GROUP_MEMBER_MASK) == TYPE_GROUP_MEMBER
+        and param <= K.SHIELD_ZERO.firstParam and param > K.LAST_SHIELD_PARAM then
+      shields[K.SHIELD_ZERO.firstParam + 1 - param] = rd32(item(B.table, i, ITEM_IMAGE)) & IMAGE_INDEX_MASK
+    end
+  end
+  if next(shields) == nil then error(layout.MODULE_NAME .. ": the player shields could not be found") end
+  local renderGM = core.exposeCode(G.renderGM, 5, 1)
+  local spriteBox = makeSpriteBoxes(G)
+  local P = K.PLAYER_TOGGLE
+  local toggle, tick = added.playerToggle, added.playerTick
+
+  local function shown()
+    return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer()
+  end
+  wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
+  wr32(tick + ITEM_ACTION, C.luaPad(function()
+    local on = shown()
+    wr16(toggle + ITEM_HIDDEN, on and 0 or 1)
+    if not on and rd32(modes.editor) ~= K.MAP_EDITOR then core.writeByte(flag, 0) end
+  end, "the Select Player toggle"))
+
+  wr32(toggle + ITEM_TYPE, TYPE_CLICKABLE)
+  wr32(toggle + ITEM_X, P.x)
+  wr32(toggle + ITEM_Y, P.y)
+  wr32(toggle + ITEM_WIDTH, P.width)
+  wr32(toggle + ITEM_HEIGHT, P.height)
+  wr32(toggle + ITEM_ACTION, core.allocateAssembly(templates.flip, { FLAG = flag }))
+  wr32(toggle + ITEM_TEXT, 0)
+  wr16(toggle + ITEM_CONTROL, -1)
+  wr16(toggle + ITEM_HIDDEN, 1)
+  wr32(toggle + ITEM_RENDER_TYPE, RENDER_SIMPLE)
+  wr32(toggle + ITEM_RENDER, C.luaPad(function()
+    if not shown() then return end
+    local index = shields[rd32(player)]
+    if index == nil then return end
+    local entry = G.buttonImages + index * IMAGE_SIZE
+    local gm = rd32(entry)
+    local picture = rd32(entry + 4) + (rd8(flag) ~= 0 and P.chosen or 0)
+    local box = spriteBox(gm, picture)
+    if box == nil then return end
+    local l = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + P.x
+    local t = rd32(B.menu + MENU_Y) + P.y
+    wr32(G.drawMode, 0)
+    renderGM(G.textures, gm, picture, l, t)
+  end, "the Select Player toggle"))
+  M.guarded[#M.guarded + 1] = toggle
+  M.guarded[#M.guarded + 1] = 0
+end
+
+return true

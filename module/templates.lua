@@ -2600,6 +2600,55 @@ pop edx
 jmp BACK
 ]]
 
+-- 52, 55-57: an editor-only test that passes in single player games too (ALLOW not 0): the
+-- map editor (GameMode2 MAP_EDITOR or OTHER_EDITOR) goes on to GO, a game only when its kind is
+-- 0 (campaign, custom scenario) or SKIRMISH; multiplayer games keep going to NOT_HERE.
+templates.singlePlayerGate = [[
+push eax
+mov eax,[EDITOR]
+cmp eax,MAP_EDITOR
+je gate_go
+cmp eax,OTHER_EDITOR
+je gate_go
+cmp byte [ALLOW],0
+je gate_leave
+mov eax,[GAME_MODE]
+test eax,eax
+je gate_go
+cmp eax,SKIRMISH
+je gate_go
+gate_leave:
+pop eax
+jmp NOT_HERE
+gate_go:
+pop eax
+jmp GO
+]]
+-- The same for the player shields (param in esi): in games only params above LAST_SHIELD.
+templates.shieldGate = [[
+push eax
+mov eax,[EDITOR]
+cmp eax,MAP_EDITOR
+je shield_go
+cmp eax,OTHER_EDITOR
+je shield_go
+cmp esi,LAST_SHIELD
+jle shield_leave
+cmp byte [ALLOW],0
+je shield_leave
+mov eax,[GAME_MODE]
+test eax,eax
+je shield_go
+cmp eax,SKIRMISH
+je shield_go
+shield_leave:
+pop eax
+jmp NOT_HERE
+shield_go:
+pop eax
+jmp GO
+]]
+
 -- 54.1 Below objects. objectSave (eax = the tile, ecx = TileMapState): the tile's wall, keep and
 -- building flags (rocky as well under a rock) and its wall owner, kept for objectRestore, which
 -- puts them back once the tile is painted. Nothing is kept for a tile without them.

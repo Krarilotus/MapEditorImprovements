@@ -760,6 +760,22 @@ options:
       type: boolean
       value: false
     header: '{{castle_player_zero}}'
+  - url: map-editor-improvements.castle.menus_in_games
+    name: map-editor-improvements-castle-menus-in-games
+    text: '{{castle_menus_in_games_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_menus_in_games}}'
+  - url: map-editor-improvements.castle.player_select_in_games
+    name: map-editor-improvements-castle-player-select-in-games
+    text: '{{castle_player_select_in_games_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_player_select_in_games}}'
   - url: map-editor-improvements.castle.unit_colour
     name: map-editor-improvements-castle-unit-colour
     text: '{{castle_unit_colour}}'
@@ -1213,6 +1229,14 @@ options:
     name: map-editor-improvements-map-settings-path-views-in-games
     text: '{{map_settings_path_views_in_games}}'
     tooltip: '{{map_settings_path_views_in_games_tooltip}}'
+    display: Switch
+    contents:
+      type: boolean
+      value: false
+  - url: map-editor-improvements.map_settings.editor_pause_in_games
+    name: map-editor-improvements-map-settings-editor-pause-in-games
+    text: '{{map_settings_editor_pause_in_games}}'
+    tooltip: '{{map_settings_editor_pause_in_games_tooltip}}'
     display: Switch
     contents:
       type: boolean

@@ -309,10 +309,16 @@ cat_players_walls_moats: Players, walls and moats
 cat_painting_corrections: Painting and corrections
 cat_map_layout: Map layout and settings
 map_settings_path_views_in_games: 'Alt+D path views in games'
-map_settings_path_views_in_games_tooltip: 'Alt+D switches between the normal, Connect and Path linkage views during a match too, not only in the map editor.'
+map_settings_path_views_in_games_tooltip: 'Alt+D switches between the normal, Connect and Path linkage views during a match too, not only in the map editor. Single player only.'
 textures_below_objects: 'Paint textures below objects'
 textures_below_objects_tooltip: 'Adds a Below objects box to the ground and water texture menus. Ticked, textures also paint under trees, rocks and buildings.'
 rocks_tile_tools: 'Enable tile and Disable tile tools'
 rocks_tile_tools_tooltip: 'Adds two buttons under the Rocks menu (green X, red X). They switch map tiles on or off with the current brush size. Enable only works inside the chosen map size.'
 rocks_ground_toggle: 'Reset ground box for rocks'
 rocks_ground_toggle_tooltip: 'Adds a Reset ground box to the rock variant row. Unticked, placed rocks keep the ground texture under them.'
+map_settings_editor_pause_in_games: 'Alt+H editor pause in games'
+map_settings_editor_pause_in_games_tooltip: 'Alt+H pauses a match like in the map editor: units and buildings can still be selected and placed, and turning or flattening the view does not end the pause. Single player only.'
+castle_menus_in_games: 'Unit and ruin menus in games'
+castle_menus_in_games_tooltip: 'The build menu shows the map editor''s European units, Arabian units and ruins tabs during a match, to place units and ruins for testing. Single player only.'
+castle_player_select_in_games: 'Select Player in games'
+castle_player_select_in_games_tooltip: 'A shield on the advisor''s hood above the minimap shows the map editor''s player shields during a match. Click a shield to play as that player. Single player only.'

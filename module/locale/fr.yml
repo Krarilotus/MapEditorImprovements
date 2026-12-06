@@ -309,10 +309,16 @@ cat_players_walls_moats: Joueurs, murs et douves
 cat_painting_corrections: Peinture et corrections
 cat_map_layout: Disposition et paramètres de la carte
 map_settings_path_views_in_games: 'Vues de chemins Alt+D en partie'
-map_settings_path_views_in_games_tooltip: 'Alt+D bascule aussi entre les vues normale, Connexion et Liaison des chemins pendant une partie, pas seulement dans l''éditeur de cartes.'
+map_settings_path_views_in_games_tooltip: 'Alt+D bascule aussi entre les vues normale, Connexion et Liaison des chemins pendant une partie, pas seulement dans l''éditeur de cartes. Solo uniquement.'
 textures_below_objects: 'Peindre les textures sous les objets'
 textures_below_objects_tooltip: 'Ajoute une case Below objects aux menus des textures de sol et d''eau. Cochée, les textures se peignent aussi sous les arbres, rochers et bâtiments.'
 rocks_tile_tools: 'Outils Activer et Désactiver une case'
 rocks_tile_tools_tooltip: 'Ajoute deux boutons sous le menu Rochers (X vert, X rouge). Ils activent ou désactivent des cases de la carte avec la taille de pinceau actuelle. Activer ne marche que dans la taille de carte choisie.'
 rocks_ground_toggle: 'Case Réinitialiser le sol pour les rochers'
 rocks_ground_toggle_tooltip: 'Ajoute une case Reset ground à la rangée des variantes de rochers. Décochée, les rochers posés gardent la texture du sol.'
+map_settings_editor_pause_in_games: 'Pause de l''éditeur Alt+H en partie'
+map_settings_editor_pause_in_games_tooltip: 'Alt+H met une partie en pause comme dans l''éditeur : on peut toujours choisir et placer unités et bâtiments, et tourner ou aplatir la vue ne lève pas la pause. Solo uniquement.'
+castle_menus_in_games: 'Menus d''unités et de ruines en partie'
+castle_menus_in_games_tooltip: 'Le menu de construction affiche en partie les onglets de l''éditeur pour les unités européennes, arabes et les ruines, pour les placer en test. Solo uniquement.'
+castle_player_select_in_games: 'Choisir le joueur en partie'
+castle_player_select_in_games_tooltip: 'Un blason sur la capuche du conseiller, au-dessus de la minicarte, affiche en partie les blasons de joueur de l''éditeur. Cliquez sur un blason pour jouer ce joueur. Solo uniquement.'

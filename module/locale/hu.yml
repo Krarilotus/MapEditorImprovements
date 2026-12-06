@@ -309,10 +309,16 @@ cat_players_walls_moats: Játékosok, falak és várárkok
 cat_painting_corrections: Festés és javítás
 cat_map_layout: Térképelrendezés és beállítások
 map_settings_path_views_in_games: 'Alt+D útvonalnézetek játékban'
-map_settings_path_views_in_games_tooltip: 'Az Alt+D játék közben is vált a normál, a Kapcsolat és az Útvonal-kapcsolat nézet között, nem csak a térképszerkesztőben.'
+map_settings_path_views_in_games_tooltip: 'Az Alt+D játék közben is vált a normál, a Kapcsolat és az Útvonal-kapcsolat nézet között, nem csak a térképszerkesztőben. Csak egyjátékos módban.'
 textures_below_objects: 'Textúrák festése objektumok alá'
 textures_below_objects_tooltip: 'Below objects jelölőnégyzetet ad a talaj- és víztextúra menükhöz. Bejelölve a textúrák fák, sziklák és épületek alá is festenek.'
 rocks_tile_tools: 'Mező be- és kikapcsoló eszközök'
 rocks_tile_tools_tooltip: 'Két gombot ad a Sziklák menü alá (zöld X, piros X). Az aktuális ecsetmérettel kapcsolják be vagy ki a térkép mezőit. A bekapcsolás csak a választott térképméreten belül működik.'
 rocks_ground_toggle: 'Talaj visszaállítása négyzet sziklákhoz'
 rocks_ground_toggle_tooltip: 'Reset ground négyzetet ad a sziklaváltozatok sorához. Kikapcsolva a lerakott sziklák megtartják az alattuk lévő talajtextúrát.'
+map_settings_editor_pause_in_games: 'Alt+H szerkesztő-szünet játékban'
+map_settings_editor_pause_in_games_tooltip: 'Az Alt+H úgy állítja meg a játékot, mint a térképszerkesztőben: egységek és épületek továbbra is kijelölhetők és lerakhatók, a nézet forgatása vagy lapítása nem szünteti meg. Csak egyjátékos módban.'
+castle_menus_in_games: 'Egység- és rommenük játékban'
+castle_menus_in_games_tooltip: 'Az építési menü játék közben is mutatja a szerkesztő európai egység, arab egység és rom füleit, teszteléshez. Csak egyjátékos módban.'
+castle_player_select_in_games: 'Játékos választása játékban'
+castle_player_select_in_games_tooltip: 'Egy címer a tanácsadó csuklyáján a minitérkép felett játék közben megmutatja a szerkesztő játékoscímereit. Egy címerre kattintva azzal a játékossal játszol. Csak egyjátékos módban.'

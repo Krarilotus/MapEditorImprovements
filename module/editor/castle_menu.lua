@@ -69,6 +69,10 @@ function C.build(G, B, O, barrierGM)
     insert(0, "unitColourPanel")
   end
   if O.buildingCounts then insert(B.firstBlock, "counts") end
+  if O.playerSelect then                   -- 56: after the main buttons, drawn over the advisor
+    insert(B.firstBlock, "playerTick")
+    insert(B.firstBlock, "playerToggle")
+  end
   local shieldGroup, shieldEnd
   if O.playerZero then
     for i = 0, B.count - 1 do
@@ -421,6 +425,28 @@ function C.build(G, B, O, barrierGM)
     local ok, problem = pcall(C.keepCrests, G, B, data, added.keepCrests)
     if not ok then
       log(ERROR, "Choosing the active keep by its crest is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
+  if O.playerSelect then
+    data.playerSelect = core.allocate(4, true)
+    local counts = #guarded
+    local ok, problem = pcall(C.playerSelect, { G = G, B = B, data = data, added = added, guarded = guarded })
+    if ok then
+      data.playerSelectReady = true
+    else
+      for i = #guarded, counts + 1, -1 do guarded[i] = nil end
+      for _, kind in ipairs({ "playerTick", "playerToggle" }) do
+        wr32(added[kind] + ITEM_TYPE, TYPE_CLICKABLE)
+        wr32(added[kind] + ITEM_WIDTH, 0)
+        wr32(added[kind] + ITEM_HEIGHT, 0)
+        wr32(added[kind] + ITEM_ACTION, 0)
+        wr32(added[kind] + ITEM_RENDER, 0)
+        wr32(added[kind] + ITEM_RENDER_TYPE, RENDER_NONE)
+        wr16(added[kind] + ITEM_CONTROL, -1)
+        wr16(added[kind] + ITEM_HIDDEN, 1)
+      end
+      log(ERROR, "Select Player in games is off.")
       log(WARNING, tostring(problem))
     end
   end

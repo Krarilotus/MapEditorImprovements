@@ -116,6 +116,7 @@ require("editor.landscape_controls")
 require("editor.terrain")
 require("editor.texture_mask")
 require("editor.tile_tools")
+require("editor.ingame")
 require("editor.animals")
 require("editor.settings")
 local landscape = require("editor.landscape")
@@ -311,6 +312,7 @@ local function enable(self, config)
     allPlayers = setting(config, "castle", "all_players") == true,
     allKeeps = setting(config, "castle", "all_keeps") == true,
     playerZero = setting(config, "castle", "player_zero") == true,
+    playerSelect = setting(config, "castle", "player_select_in_games") == true,
     keepCrests = keepCrests,
     crestTooltip = crestTooltip,
     wallTools = setting(config, "castle", "wall_tools") == true,
@@ -325,13 +327,11 @@ local function enable(self, config)
   local K = layout.K
   K.LOWERED_WATER = fordDepth and (K.RIVER_TERRAIN | K.FORD_TERRAIN) or K.RIVER_TERRAIN
   local landscapeOK, result = pcall(enableMenu, self, O)
-  if setting(config, "map_settings", "path_views_in_games") == true then
-    local ok, problem = pcall(C.patchPathViews, self)
-    if not ok then
-      log(ERROR, "The path views in games are off.")
-      log(WARNING, tostring(problem))
-    end
-  end
+  C.enableInGame(self, {
+    pathViews = setting(config, "map_settings", "path_views_in_games") == true,
+    pause = setting(config, "map_settings", "editor_pause_in_games") == true,
+    tabs = setting(config, "castle", "menus_in_games") == true,
+  })
   if fordDepth then
     local ok, problem = pcall(C.patchFordDepth, self)
     if not ok then
@@ -360,7 +360,7 @@ local function enable(self, config)
       or castle.towerEngines or castle.keepParts
       or castle.damagedWalls or castle.hoverTextLeft or castle.undo or castle.moatKinds or castle.moatOnMarsh
       or castle.moatRemoval or castle.ruinedCathedral or castle.allPlayers or castle.allKeeps or castle.playerZero or castle.keepCrests or castle.wallTools
-      or castle.keepGround or castle.rotation or castle.compass or castle.unitColour then
+      or castle.keepGround or castle.rotation or castle.compass or castle.unitColour or castle.playerSelect then
     local ok, problem = pcall(C.enable, self, castle)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")
