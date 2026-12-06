@@ -76,7 +76,6 @@ function C.tileTools(M)
   local gm, first = rd8(compass + K.COMPASS_DRAW.gm) & 0xFF, rd8(compass + K.COMPASS_DRAW.first) & 0xFF
   local allChanged = core.exposeCode(readCallTarget(scan(K.AOB_ALL_CHANGED, "the map redraw"), K.ALL_CHANGED,
     "the map redraw"), 1, 1)
-  local tileForBrush = core.exposeCode(R.tileForBrush, 7, 1)
   local links = core.exposeCode(R.links, 3, 1)
   local walk = core.exposeCode(R.walk, 4, 1)
   local redraw = core.exposeCode(R.redraw, 2, 1)
@@ -84,20 +83,48 @@ function C.tileTools(M)
   local roundedBox = core.exposeCode(G.roundedBox, 6, 1)
   local colourBox = core.exposeCode(G.colourBox, 6, 1)
   local renderGM = core.exposeCode(G.renderGM, 5, 1)
-  local out = core.allocate(8, true)
   local B = K.TILE_TOOL_BUTTON
   local state = { last = nil, waitRelease = false }
 
   local function tileOf(x, y) return rd32(R.rows + y * 12) + x end
+  -- The brush: the game's getTileForBrush floods out from the tile under the mouse but never
+  -- past a tile that is off, so it is walked here with the flood's own neighbour steps (row
+  -- change per direction, tile step per row and direction) over on and off tiles alike.
+  local F = K.BRUSH_FLOOD
+  local rowStep = rd32(scan(F.aobRowStep, "the brush's tile steps") + F.rowStep)
+  local yTable = rd32(scan(F.aobYStep, "the brush's row steps") + F.yStep)
+  local dy = {}
+  for d = 0, F.directions - 1 do
+    local v = rd32(yTable + d * F.yStride) & 0xFFFFFFFF
+    dy[d] = v >= 0x80000000 and v - 0x100000000 or v
+  end
+  local function brushTiles(x, y, count)
+    local start = tileOf(x, y)
+    local list, seen, head = { { start, y } }, { [start] = true }, 1
+    while head <= #list and #list < count do
+      local tile, ty = list[head][1], list[head][2]
+      head = head + 1
+      for d = 0, F.directions - 1 do
+        local ny = ty + dy[d]
+        local step = rd32(rowStep + ty * F.rowStride + d * F.stepStride) & 0xFFFFFFFF
+        local nt = tile + (step >= 0x80000000 and step - 0x100000000 or step)
+        if ny >= 0 and ny < K.MAP_SIZE and nt >= 0 and nt < K.MAP_TILES and not seen[nt] then
+          seen[nt] = true
+          list[#list + 1] = { nt, ny }
+          if #list >= count then break end
+        end
+      end
+    end
+    return list
+  end
   local function apply(tool, x, y)
     local count = rd32(R.brushSizes + rd32(T + R.brushField) * 4)
-    local base, size = tileOf(x, y), rd32(sizeWord)
+    local size = rd32(sizeWord)
     local changed = {}
     local skipped = { off = 0, building = 0, blocked = 0, outside = 0 }
     if O.undo ~= nil then O.undo.beginEdit() end
-    for i = 0, count - 1 do
-      tileForBrush(T, 1, i, out, out + 4, base, y)
-      local tile, ty = rd32(out), rd32(out + 4)
+    for _, entry in ipairs(brushTiles(x, y, count)) do
+      local tile, ty = entry[1], entry[2]
       if tile >= 0 and tile < K.MAP_TILES and ty >= 0 and ty < K.MAP_SIZE then
         local tx = tile - rd32(R.rows + ty * 12)
         local at = valid + ty * K.MAP_SIZE + tx

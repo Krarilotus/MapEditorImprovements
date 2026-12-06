@@ -911,6 +911,12 @@ K.PLAYER_TOGGLE = { x = 700, y = 430, width = 32, height = 32, chosen = 8 }
 -- load turns every tile with 0x10 or 0x20 off (the viewport's border tweak), so it stays off.
 K.TILE_ON_TOOL, K.TILE_OFF_TOOL = 0x1F5, 0x1F6
 K.TILE_OFF_FLAG = 0x10
+-- getTileForBrush's flood (VAN 0x49BE60): `shl edx,5 / xor ecx,ecx / add edx,ROW_STEPS / mov eax,
+-- [edx] / add eax,ebx` (tile step per row y: 32 bytes, 8 per direction) and `mov ebx,[ecx*8+
+-- Y_STEPS]` (row change per direction, 16 bytes apart).
+K.BRUSH_FLOOD = { aobRowStep = "C1 E2 05 33 C9 81 C2 ? ? ? ? 8B 02 03 C3 0F BF 2C 45", rowStep = 7,
+  aobYStep = "8B 1C CD ? ? ? ? 03 5C 24 18 89 84 B4 C0 0F 00 00", yStep = 3,
+  directions = 4, rowStride = 32, stepStride = 8, yStride = 16 }
 K.TILE_OFF_BLOCKERS = 0x10000F00         -- walls, crenels, buildings, stairs, keeps (not trees, 0x1000)
 K.TILE_ON_PICTURE, K.TILE_OFF_PICTURE = 12, 13   -- floats.gm1, after the compass's first: green x, red x
 K.TILE_TOOL_BUTTON = { width = 34, height = 26, gap = 6, below = 6, icon = { 18, 12 } }
