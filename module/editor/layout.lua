@@ -562,6 +562,24 @@ K.UNIT_COLOUR_PANEL = { x = 330, gap = 4, label = "Unit display player:", select
 -- push edi / push edi / mov ecx,UnitsState / call spawnUnit / mov esi,eax / test esi,esi / je`.
 K.AOB_GROUP_COLOUR = "53 55 57 57 B9 ? ? ? ? E8 ? ? ? ? 8B F0 85 F6 74 1E"
 K.GROUP_COLOUR = { site = 2, size = 7, units = 3, sites = 2 }
+-- Soldiers, knights and others set their drawing colour back to the owner every tick, so the
+-- chosen colour is kept in a byte of the unit the game never touches (K.UNIT_COLOUR_SLOT, colour
+-- + 1) when spawnUnit stores it (`mov [esi+displayColor],ax`, edi = unit, ebp = type), and the
+-- unit drawing reads it in the map editor: the body (`mov eax,[esi+calculatedOwner]`) and three
+-- layers (`movsx reg,[esi+displayColor]`). field: where the read's field address is.
+K.AOB_UNIT_SPAWN_COLOUR = "66 89 86 ? ? ? ? E8 ? ? ? ? 83 FD 3A 75 18"
+K.UNIT_SPAWN_COLOUR = { size = 7, field = 3, plainTypes = { 0x3A, 0x43 } }
+K.UNIT_OWNER_COLOUR, K.UNIT_DISPLAY_COLOUR, K.UNIT_COLOUR_SLOT = 0x10, 0x80, 0x36
+K.UNIT_DRAW_COLOUR = {
+  { aob = "66 83 BE ? ? ? ? 00 74 0C C7 05 ? ? ? ? 09 00 00 00 EB 0B 8B 86 ? ? ? ? A3",
+    site = 22, size = 6, field = 2, template = "unitDrawBody", reads = 0x10 },
+  { aob = "0F BF AE ? ? ? ? 0F BF 86 ? ? ? ? 8B 8E ? ? ? ? 85 C9 89 2D",
+    site = 7, size = 7, field = 3, template = "unitDrawEax", reads = 0x80 },
+  { aob = "0F BF AE ? ? ? ? 0F BF 96 ? ? ? ? 8B 8E ? ? ? ? 3B CF 89 2D",
+    site = 7, size = 7, field = 3, template = "unitDrawEdx", reads = 0x80 },
+  { aob = "66 3D 02 00 7C ? 0F BF 86 ? ? ? ? 0F BF 8E ? ? ? ? A3",
+    site = 6, size = 7, field = 3, template = "unitDrawEax", reads = 0x80 },
+}
 -- Selected units (46.2): UnitsState + 0x24 + player * 4 counts each player's selection; a unit
 -- (0x490 bytes, the walk's state word at +0x8C) is alive with state 2, selected by the player in
 -- its word +0xB2 (0: by nobody, so player 0 cannot select), drawn in the colours of +0x80.
@@ -893,7 +911,8 @@ K.PLAYER_TOGGLE = { x = 700, y = 430, width = 32, height = 32, chosen = 8 }
 -- load turns every tile with 0x10 or 0x20 off (the viewport's border tweak), so it stays off.
 K.TILE_ON_TOOL, K.TILE_OFF_TOOL = 0x1F5, 0x1F6
 K.TILE_OFF_FLAG = 0x10
-K.TILE_ON_PICTURE, K.TILE_OFF_PICTURE = 11, 12   -- floats.gm1, after the compass's first: green x, red x
+K.TILE_OFF_BLOCKERS = 0x10000F00         -- walls, crenels, buildings, stairs, keeps (not trees, 0x1000)
+K.TILE_ON_PICTURE, K.TILE_OFF_PICTURE = 12, 13   -- floats.gm1, after the compass's first: green x, red x
 K.TILE_TOOL_BUTTON = { width = 34, height = 26, gap = 6, below = 6, icon = { 18, 12 } }
 K.TILE_TOOL_NAMES = { [0x1F5] = "Enable tile", [0x1F6] = "Disable tile" }
 -- 54: the TileMapState layers the texture tools test (the same offsets in both exes), the flags

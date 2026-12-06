@@ -1060,6 +1060,39 @@ mov ecx,UNITS
 jmp BACK
 ]]
 
+-- spawnUnit keeps the colour it was given in a byte of the unit the game never uses (colour + 1,
+-- 0 = the game's own), in the map editor only and not for the types the game draws neutral.
+templates.unitColourStore = [[
+mov word [esi+FIELD],ax
+mov byte [esi+SLOT],0
+cmp dword [GAME_MODE],MAP_EDITOR
+jne store_done
+cmp ebp,PLAIN_A
+je store_done
+cmp ebp,PLAIN_B
+je store_done
+mov byte [esi+SLOT],al
+inc byte [esi+SLOT]
+store_done:
+jmp BACK
+]]
+
+local drawColour = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+jne draw_back
+push ecx
+movzx ecx,byte [esi+SLOT]
+jecxz draw_keep
+lea REG,[ecx-1]
+draw_keep:
+pop ecx
+draw_back:
+jmp BACK
+]]
+templates.unitDrawBody = "mov eax,[esi+FIELD]\n" .. drawColour:gsub("REG", "eax")
+templates.unitDrawEax = "movsx eax,word [esi+FIELD]\n" .. drawColour:gsub("REG", "eax")
+templates.unitDrawEdx = "movsx edx,word [esi+FIELD]\n" .. drawColour:gsub("REG", "edx")
+
 templates.unitColour = [[
 cmp dword [GAME_MODE],MAP_EDITOR
 jne colour_same

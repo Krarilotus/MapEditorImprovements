@@ -103,9 +103,9 @@ function C.tileTools(M)
         local logic = rd32(T + R.logic + tile * 4) & 0xFFFFFFFF
         if tx >= 0 and tx < K.MAP_SIZE then
           if tool == K.TILE_OFF_TOOL then
-            -- not under a building or wall (the building would be cut in parts)
+            -- not under a building, wall or keep (they would be cut in parts); trees and rocks are fine
             if (rd8(at) ~= 0 or logic & K.MAP_BORDER == 0) and rd16(T + K.TMS.building + tile * 2) == 0
-                and logic & K.OBJECT_BITS == 0 then
+                and logic & K.TILE_OFF_BLOCKERS == 0 then
               wr32(T + R.logic + tile * 4, logic | K.TILE_OFF_FLAG)
               core.writeByte(at, 0)
               changed[#changed + 1] = { tile, ty }

@@ -521,6 +521,30 @@ function C.compassItem(G, at, undo)
   end, "the compass"))
 end
 
+-- Most soldiers set their drawing colour back to the owner every tick: spawnUnit keeps the
+-- colour each unit was given in a spare byte of the unit, and the unit drawing uses it in the
+-- map editor (layout.lua, K.UNIT_DRAW_COLOUR). All sites are found before any is patched.
+function C.keepUnitColours(self, G)
+  local slot = K.UNIT_COLOUR_SLOT
+  local S = K.UNIT_SPAWN_COLOUR
+  local spawn = scan(K.AOB_UNIT_SPAWN_COLOUR, "the unit spawn colour")
+  local field = rd32(spawn + S.field)
+  local patches = { { spawn, S.size, C.assemble("unitColourStore", {
+    FIELD = field, SLOT = field - K.UNIT_DISPLAY_COLOUR + slot,
+    GAME_MODE = G.gameMode, MAP_EDITOR = K.MAP_EDITOR,
+    PLAIN_A = S.plainTypes[1], PLAIN_B = S.plainTypes[2], BACK = spawn + S.size,
+  }) } }
+  for _, D in ipairs(K.UNIT_DRAW_COLOUR) do
+    local site = scan(D.aob, "the unit drawing colour") + D.site
+    local read = rd32(site + D.field)
+    patches[#patches + 1] = { site, D.size, C.assemble(D.template, {
+      FIELD = read, SLOT = read - D.reads + slot,
+      GAME_MODE = G.gameMode, MAP_EDITOR = K.MAP_EDITOR, BACK = site + D.size,
+    }) }
+  end
+  for _, P in ipairs(patches) do patchJump(self, P[1], P[2], P[3]) end
+end
+
 -- The unit display player (46.1): a panel above the castle menu's unit tabs with a crest per
 -- player 0..8; new units placed in the map editor are drawn in the chosen player's colours. It
 -- follows the current player whenever that changes.
@@ -561,6 +585,11 @@ function C.unitColours(self, G, B, data, panel, crests)
   patchJump(self, site, K.UNIT_COLOUR.size, stub)
   for _, patch in ipairs(groupStubs) do patchJump(self, patch[1], group.size, patch[2]) end
   data.unitColour = colour
+  local kept, problem = pcall(C.keepUnitColours, self, G)
+  if not kept then
+    log(ERROR, "Some unit types may still show their owner's color.")
+    log(WARNING, tostring(problem))
+  end
   -- The crest pictures, as the keep crests take them from the player shields.
   local crest = {}
   for i = 0, B.count - 1 do
@@ -616,7 +645,10 @@ function C.unitColours(self, G, B, data, panel, crests)
   for p = 0, K.PLAYERS do
     wr32(crests[p] + ITEM_ACTION, C.luaPad(function()
       if selecting() then
-        eachSelected(function(u) wr16(u + SEL.colour, p) end)
+        eachSelected(function(u)
+          wr16(u + SEL.colour, p)
+          core.writeByte(u + K.UNIT_COLOUR_SLOT, p + 1)   -- the colour the unit drawing keeps
+        end)
         selectedColour = p
       else
         wr32(colour, p)
@@ -630,7 +662,12 @@ function C.unitColours(self, G, B, data, panel, crests)
       local count = rd32(units + SEL.counts + rd32(player) * 4)
       if count ~= lastCount then          -- a new selection: show the colour its first unit has
         lastCount, selectedColour = count, nil
-        eachSelected(function(u) if selectedColour == nil then selectedColour = rd16(u + SEL.colour) end end)
+        eachSelected(function(u)
+          if selectedColour == nil then
+            local kept = rd8(u + K.UNIT_COLOUR_SLOT) & 0xFF
+            selectedColour = kept ~= 0 and kept - 1 or rd16(u + SEL.colour)
+          end
+        end)
       end
       return true
     end
