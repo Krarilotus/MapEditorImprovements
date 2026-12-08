@@ -368,7 +368,8 @@ K.TUNNEL_SIZE = 3
 -- Panels moved left of the screen's middle.
 K.PANEL_SHIFT = { [11] = -150, [12] = -100, [13] = -50, [15] = -100, [30] = -100, [33] = -100 }
 -- The felled tree panel sits higher: at its right end it reaches the menu's two tab buttons (y 410).
-K.FELLED_PANEL_LIFT = 30
+-- Its frame's last row is PANEL_BOTTOM + PANEL_GAP - lift (446 - lift), so 37 ends it at y 409.
+K.FELLED_PANEL_LIFT = 37
 -- The row kept free above the game's description line (editor/lane.lua): a check box row with its
 -- padding, where controls that belong to the description go.
 K.DESCRIPTION_ROW = K.CHECK_BOX_SIZE + 12
