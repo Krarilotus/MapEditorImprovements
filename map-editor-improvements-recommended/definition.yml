@@ -1,7 +1,7 @@
 name: map-editor-improvements-recommended
 display-name: Map Editor Improvements Recommended
 author: Monsterfish, Heroesflorian
-version: 1.0.92
+version: 1.0.93
 type: plugin
 game:
 - SHC==1.41
@@ -14,4 +14,4 @@ dependencies:
   framework: '>=3.0.7'
   frontend: '>=1.0.17 <2.0.0'
   map-editor-improvements: ^1.0.92
-  custom-hotkeys: ^0.3.2
+  custom-hotkeys: ^1.0.0
