@@ -8,7 +8,7 @@ meta:
 dependencies:
   framework: ^3.0.8
   frontend: '>=1.0.2'
-  map-render: ^0.1.0
+  map-render: ^1.0.0
 game:
 - SHC==1.41
 - SHCE==1.41
