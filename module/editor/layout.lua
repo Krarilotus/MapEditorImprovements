@@ -9,7 +9,7 @@ local DEFAULTS = {
   menu = { always_update = false, dust_clouds = false, compass = false, compass_turn = false },
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
-    rocks_and_water = false },
+    rocks_and_water = false, plant_variants = false, plant_colours = false },
   textures = { gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false },
   water = { decorations = false, foam_on_sea = false },
@@ -23,13 +23,13 @@ local DEFAULTS = {
   castle = { building_counts = false, tower_ruins = false, tunnel_and_tents = false, statues_and_shrines = false,
     barrier = false, several_keeps = false, several_storage_and_recruitment = false, tower_engines_anywhere = false,
     keep_parts = false, damaged_walls = false, moat_kinds = false, moat_on_marsh = false,
-    moat_removal_keeps_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
+    moat_removal_keeps_ground = false, moat_any_height = false, moat_dug_keep_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
     all_keeps = false, player_zero = false, keep_crests = false, keep_ground = false, rotation = false, unit_colour = false,
     wall_tools = false, menus_in_games = false, player_select_in_games = false },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
-    path_views_in_games = false, editor_pause_in_games = false },
+    path_views_in_games = false, editor_pause_in_games = false, extreme_maps = false },
   heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
     ford_depth = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
@@ -184,6 +184,20 @@ K.MOST_RANDOM_STAGE = 4
 K.RANDOM_MULTIPLIER = 1103515245
 K.RANDOM_INCREMENT = 12345
 K.RANDOM_LABEL = "?"
+-- 60: plant colours and cactus pictures. A tree slot's colour table (palette, 0 .. 9 in every
+-- tree gm) and the random number createTree gives it (the cacti's picture is its low bits).
+K.TREE_PALETTE, K.TREE_RNG = 0x08, 0x88
+K.PLANT_COLOURS, K.RANDOM_COLOUR = 10, 11       -- colour state: 0 the game's, 1 .. 10 table 0 .. 9, 11 random
+K.PLANT_CLICK = { colour = 1, variant = 2, row = 3 }   -- param = command | value << 16 | kind << 24
+K.FIRST_PLANT_COMMAND, K.LAST_PLANT_COMMAND = 130, 156
+K.SHRUB_TYPES = { first = 5, last = 14 }        -- tree_shrub1 and tree_shrub2
+K.COLOUR_SHRUBS = { [130] = true, [135] = true }  -- shrub1 (types 5 .. 9 differ by colour only), shrub2
+K.CACTUS_TYPES = { first = 16, last = 19, eight = 16 }
+-- the cacti: pictures first .. first + count - 1, chosen by random number & (count > 4 and 7 or 3)
+K.CACTI = { [153] = { first = 10, count = 8 }, [154] = { first = 1, count = 3 }, [155] = { first = 4, count = 3 },
+  [156] = { first = 7, count = 3 } }
+K.COLOUR_ROW_LABELS = { [0] = "Default", [K.RANDOM_COLOUR] = "?" }
+K.COLOUR_ROW_WIDTH, K.COLOUR_ROW_DEFAULT_WIDTH, K.COLOUR_ROW_HEIGHT = 22, 56, 14
 
 -- Invisible rocks: placeRock's `push edx / mov ecx, LandscapeState / call createRock / xor
 -- edi,edi / add eax, 2000 / mov [esp+0x20],eax` (the rock number the tiles get: 2000 + slot,
@@ -413,6 +427,8 @@ K.AOB_HOVEL_PREVIEW = "69 C9 F4 39 00 00 8B 91 ? ? ? ? 8B 04 95 ? ? ? ? 89 44 24
 K.HOVEL_PREVIEW = { site = 6, size = 6 }
 K.HOVEL_PICTURES = 15                    -- in K.AOB_HOVEL_PREVIEW: the variants' first pictures
 K.MOAT_ENTRY_WIDTH = 76                  -- room for "Permanent" under its picture
+K.MOAT_KEEP_WIDTH = 120                  -- and for "Dug (keep ground)"
+K.PANEL_ROW_SPACE = 2                    -- between a panel and a row above it
 -- Panels the module draws mark where they are (menu coordinates) each frame they are drawn; the
 -- guard keeps clicks there off the map. A rect: active, x, y, width, height; -1 ends the list.
 K.GUARD_RECTS, K.RECT_SIZE = 64, 20
@@ -653,7 +669,7 @@ K.RUIN_PARTS = 169                       -- the ruin's pictures, one per tile of
 K.TAB_GATEHOUSES = 12
 K.MOAT_BUTTON, K.MOAT_TOOL = 106, 0x2D
 K.MOAT_DUG, K.MOAT_PLANNED, K.MOAT_PERMANENT = 0, 1, 2     -- the panel's choices
-K.MOAT_LABELS = { [0] = "Dug", [1] = "Planned", [2] = "Permanent" }
+K.MOAT_LABELS = { [0] = "Dug", [1] = "Planned", [2] = "Permanent", [3] = "Dug (keep ground)" }
 K.MOAT_PERMANENT_MODE = 4
 K.MOAT_FLAGS, K.MOAT_DUG_FLAG = 0x40004000, 0x40000000      -- planned or dug, dug
 K.GROUND_HEIGHT = 8                                         -- what removeMoat gives a filled tile
@@ -668,7 +684,14 @@ K.MOAT_CLICK_SIZE = 8
 -- the mode 0 code ends with a jmp to the branch's end; the mode 2/3 code writes the decoration
 -- byte at NEXT+0x80.
 K.AOB_MOAT_MODE = "8B 55 E0 03 55 0C 0F B6 82 ? ? ? ? 83 F8 0C 7E 05 E9 ? ? ? ? 83 7D 1C 00 75 52"
-K.MOAT_MODE = { site = 23, size = 6, height = 9, logic = 9, clear = 0x46, done = 0x4D, decoration = 0x80 }
+K.MOAT_MODE = { site = 23, size = 6, height = 9, logic = 9, clear = 0x46, done = 0x4D, decoration = 0x80,
+  addEntry = 0x9E, heightTest = 13, heightTestSize = 10 }
+-- Mode 5: dug moat that keeps the ground under it (the plain flag and the decoration byte, which
+-- mode 2 clears). Permanent moat on any height goes PERMANENT_DROP lower (at least 0).
+K.MOAT_DUG_KEEP, K.MOAT_DUG_KEEP_MODE = 3, 5
+K.MOAT_PERMANENT_DROP = 8
+K.MOAT_PLANNED_FLAG = 0x4000
+K.MOAT_PANEL_LEFT = 585                   -- the moat panel this much further left than the tab's others
 -- The same branch's marsh test: `mov eax,[edx+ecx*4+LOGIC] / and eax,0x20000000 / je +5 / jmp <skip>`.
 K.AOB_MOAT_MARSH = "8B 84 8A ? ? ? ? 25 00 00 00 20 74 05 E9"
 K.MOAT_MARSH = { site = 7, size = 5 }
@@ -900,6 +923,29 @@ K.TICK_PAUSE = { size = 9 }
 K.AOB_EDITOR_TABS = "83 FE 1B 75 0E 83 F9 06 74 6D 3B CB 74 05 83 F9 06 75 37"
 K.EDITOR_TABS = { gate = 10, size = 9 }
 K.OTHER_EDITOR = 6                       -- GameMode2 that shows the editor tabs too
+-- The main buttons' renderer, greyed branch (no keep and granary yet): `lea eax,[esi-0xA] / cmp
+-- eax,0x1E / mov [clickable],ebx / mov [shaded],ebp / mov [alpha mode],ebp / mov edi,ebx / ja`;
+-- the renderGM call below reads the item's y (`mov ecx,[y]`) and x (`mov edx,[x]`), then stores
+-- edi (`mov [last picture],edi`, DONE) and returns.
+K.AOB_TAB_GREYED = "8D 46 F6 83 F8 1E 89 1D ? ? ? ? 89 2D ? ? ? ? 89 2D ? ? ? ? 8B FB 77"
+K.TAB_GREYED = { size = 6, clickable = 8, shaded = 14, alpha = 20, itemY = 0x54, itemX = 0x5F, done = 0x81 }
+K.TAB_EUROPEAN, K.TAB_ARABIAN = 26, 29
+-- isMapperAvailable(id): `mov edx,[esp+4] / cmp edx,0xB2 / je / cmp edx,0xB3 / jne / mov eax,[GameMode2]`.
+K.AOB_MAPPER_AVAILABLE = "8B 54 24 04 81 FA B2 00 00 00 74 08 81 FA B3 00 00 00 75 0F A1"
+K.MAPPER_IN_GAMES = { size = 10, firstRuin = 248, lastRuin = 260, firstUnit = 270, lastUnit = 286,
+  firstArabian = 350, lastArabian = 357 }
+-- The toolbar's click: `mov [chosen build item],esi / mov [..],edi / call / cmp esi,0xBE`.
+K.AOB_CHOSEN_ITEM = "89 35 ? ? ? ? 89 3D ? ? ? ? E8 ? ? ? ? 81 FE BE 00 00 00"
+-- Player 1's shield record (type 0x2000003, x 719, y 462, no size or action, param -10).
+K.AOB_SHIELD_RECORD = "03 00 00 02 CF 02 00 00 CE 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F6 FF FF FF"
+-- A build category button's click: `push 0 / push 14 / mov ecx,this / mov [category],esi / call
+-- setMenuView`.
+K.AOB_OPEN_CATEGORY = "6A 00 6A 0E B9 ? ? ? ? 89 35 ? ? ? ? E8"
+K.OPEN_CATEGORY = { this = 5, category = 11, call = 15 }
+K.BUILD_VIEW, K.KEEP_FIRST_TAB, K.FIRST_CATEGORY = 14, 0x30, 10
+-- The menu shown with the scribe's book: the initializer after the build menu's, player 1's shield
+-- is its item 20.
+K.BOOK_MENU = { initializer = 0x340, shield = 20 }
 K.AOB_SHIELD_DRAW = "3B CB 0F 85 ? ? ? ? 83 FE 9C 7E ? B8 F7 FF FF FF 2B C6"
 K.SHIELD_DRAW = { size = 8 }
 K.AOB_SHIELD_CLICK = "39 1D ? ? ? ? 0F 85 ? ? ? ? 83 FE 9C 7E ? 89 3D"
@@ -911,7 +957,11 @@ K.SKIRMISH_KIND = 0x63
 -- The Select Player toggle: on the advisor's hood, right of and above the minimap's top right
 -- corner (minimap 571, 465, 126 x 126); chosen: the shield picture the game shows for the
 -- chosen player (+8).
-K.PLAYER_TOGGLE = { x = 700, y = 430, width = 32, height = 32, chosen = 8 }
+K.PLAYER_TOGGLE = { x = 719, y = 462, width = 32, height = 32, chosen = 8 }   -- where shield 1 sits in the editor
+-- The player shields (32 x 33) in games: 4 x 2 above the minimap, between the lord's name and it.
+-- In games the scribe (his head and hood, above the book) opens and closes the shields.
+K.SCRIBE_TOGGLE = { x = 716, y = 410, width = 110, height = 95 }
+K.GAME_SHIELDS = { x = 546, y = 376, stepX = 44, stepY = 33, columns = 4, width = 32, height = 33 }
 -- 53: Enable tile and Disable tile, tools of the module's own (ids no game click handler knows,
 -- like the pipette's). A disabled tile has the border flag 0x10 and its on/off byte 0: the map
 -- load turns every tile with 0x10 or 0x20 off (the viewport's border tweak), so it stays off.

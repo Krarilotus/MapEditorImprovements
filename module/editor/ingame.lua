@@ -25,6 +25,7 @@ local MENU_Y = layout.MENU_Y
 local MENU_SCROLL = layout.MENU_SCROLL
 local K = layout.K
 local C = layout.C
+C.panelRedraw = C.panelRedraw or core.allocate(4, true)   -- 56: not 0: the panel redrawn every frame
 local memory = require("editor.memory")
 local scan = memory.scan
 local item = memory.item
@@ -34,6 +35,9 @@ local wr32 = memory.wr32
 local wr16 = memory.wr16
 local makeSpriteBoxes = require("editor.sprites").makeSpriteBoxes
 local patchJump = require("editor.menu_install").patchJump
+local images = require("editor.images")
+local buttonPictures = images.buttonPictures
+local native = require("editor.native")
 
 ---------------------------------------------------------------------------------------
 -- 52, 55, 56, 57: editor tools in single player games
@@ -109,6 +113,64 @@ function C.patchEditorTabs(self)
   local site = scan(K.AOB_EDITOR_TABS, "the editor tab buttons") + K.EDITOR_TABS.gate
   local after = site + K.EDITOR_TABS.size
   gate(self, site, K.EDITOR_TABS.size, after, after + (rd8(after - 1) & 0xFF), alwaysOn(), K.OTHER_EDITOR)
+  local ok, problem = pcall(C.patchTabPictures, self)
+  if not ok then
+    log(WARNING, "The grey unit and ruin tabs are off (the game's hand shows instead): " .. tostring(problem))
+  end
+  C.patchMapperInGames(self)
+end
+
+local function expect(at, bytes, what)
+  for i, b in ipairs(bytes) do
+    if rd8(at + i - 1) & 0xFF ~= b then error(layout.MODULE_NAME .. ": " .. what .. " is not the code this module knows") end
+  end
+end
+
+-- 55: while the player has no keep and granary, the main buttons' renderer draws picture 1 of the
+-- button's gm (a hand) for buttons without a grey picture of their own; the unit and ruin tabs get
+-- grey copies of their pictures (images/tab_*_grey.png) instead.
+function C.patchTabPictures(self)
+  local site = scan(K.AOB_TAB_GREYED, "the greyed main buttons")
+  local T = K.TAB_GREYED
+  expect(site + T.itemY - 2, { 0x8B, 0x0D }, "the greyed main buttons")
+  expect(site + T.itemX - 2, { 0x8B, 0x15 }, "the greyed main buttons")
+  expect(site + T.done, { 0x89, 0x3D }, "the greyed main buttons")
+  local G = self.landscape
+  if G == nil then
+    G = {}
+    native.resolveMenu(G)
+    native.resolveDrawing(G)
+  end
+  local blit = G.blit or core.allocateAssembly(templates.blit, {
+    PENCIL = G.pencil, SETUP_SURFACE = G.setupSurface, SETUP_PENCIL = G.setupPencil,
+    SCRATCH = core.allocate(32, true), PIXEL_FORMAT = G.pixelFormat,
+  })
+  local function grey(name)
+    local picture = images.loadPicture(name)
+    return images.storePicture(picture, picture.width, picture.height)
+  end
+  patchJump(self, site, T.size, C.assemble("tabGrey", {
+    EUROPEAN = grey("tab_european_grey"), RUINS = grey("tab_ruins_grey"), ARABIAN = grey("tab_arabian_grey"),
+    TAB_EUROPEAN = K.TAB_EUROPEAN, TAB_RUINS = K.TAB_RUINS, TAB_ARABIAN = K.TAB_ARABIAN,
+    CLICKABLE = rd32(site + T.clickable), SHADED = rd32(site + T.shaded), ALPHA_MODE = rd32(site + T.alpha),
+    PENCIL = G.pencil, PENCIL_TARGET = layout.PENCIL_TARGET, ITEM_X = rd32(site + T.itemX),
+    ITEM_Y = rd32(site + T.itemY), BLIT = blit, BACK = site + T.size, DONE = site + T.done,
+  }))
+end
+
+-- 55: the build menu offers a unit or ruin only when isMapperAvailable says so; in games that
+-- reads the map's own table, which has no units or ruins.
+function C.patchMapperInGames(self)
+  local site = scan(K.AOB_MAPPER_AVAILABLE, "the build menu's availability test")
+  local M = C.resolveModes()
+  local R = K.MAPPER_IN_GAMES
+  patchJump(self, site, R.size, C.assemble("mapperInGames", {
+    EDITOR = M.editor, MAP_EDITOR = K.MAP_EDITOR, GAME_MODE = M.game, SKIRMISH = K.SKIRMISH_KIND,
+    FIRST_RUIN = R.firstRuin, RUIN_SPAN = R.lastRuin - R.firstRuin,
+    FIRST_UNIT = R.firstUnit, UNIT_SPAN = R.lastUnit - R.firstUnit,
+    FIRST_ARABIAN = R.firstArabian, ARABIAN_SPAN = R.lastArabian - R.firstArabian,
+    BACK = site + R.size,
+  }))
 end
 
 -- 56: the player shields beside the minimap, drawn and clicked in games too while the Select
@@ -151,11 +213,16 @@ function C.playerSelect(M)
     local param = signed(rd32(item(B.table, i, ITEM_PARAM)))
     if (rd32(item(B.table, i, ITEM_TYPE)) & TYPE_GROUP_MEMBER_MASK) == TYPE_GROUP_MEMBER
         and param <= K.SHIELD_ZERO.firstParam and param > K.LAST_SHIELD_PARAM then
-      shields[K.SHIELD_ZERO.firstParam + 1 - param] = rd32(item(B.table, i, ITEM_IMAGE)) & IMAGE_INDEX_MASK
+      local p = K.SHIELD_ZERO.firstParam + 1 - param
+      shields[p] = rd32(item(B.table, i, ITEM_IMAGE)) & IMAGE_INDEX_MASK
     end
   end
   if next(shields) == nil then error(layout.MODULE_NAME .. ": the player shields could not be found") end
   local renderGM = core.exposeCode(G.renderGM, 5, 1)
+  local blit = core.exposeCode(G.blit or core.allocateAssembly(templates.blit, {
+    PENCIL = G.pencil, SETUP_SURFACE = G.setupSurface, SETUP_PENCIL = G.setupPencil,
+    SCRATCH = core.allocate(32, true), PIXEL_FORMAT = G.pixelFormat,
+  }), 3, 0)
   local spriteBox = makeSpriteBoxes(G)
   local P = K.PLAYER_TOGGLE
   local toggle, tick = added.playerToggle, added.playerTick
@@ -163,37 +230,152 @@ function C.playerSelect(M)
   local function shown()
     return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer()
   end
+  -- 56: in games the game's own shields stay hidden (they are the editor's, and would not move);
+  -- eight copies sit in a 4 x 2 grid above the minimap instead (players 1-4, then 5-8). A click
+  -- does what the game's shield click does: every player's choice flag -1, the clicked one's 1,
+  -- and the local player set.
+  local choice = scan(K.AOB_PLAYER_CHOICE, "the player shields")
+  local flags = rd32(choice + K.PLAYER_CHOICE.flags)
+  local S = K.GAME_SHIELDS
+  local copies, drawnOnce = {}, {}
+  local zero = buttonPictures("shield0")     -- player 0 (spectating): the white shield, top row's right end
+  for p = 0, K.PLAYERS do
+    local copy = added["playerShield" .. p]
+    copies[p] = copy
+    local column, row = (p - 1) % S.columns, (p - 1) // S.columns
+    if p == 0 then column, row = S.columns, 0 end
+    local x, y = S.x + column * S.stepX, S.y + row * S.stepY
+    wr32(copy + ITEM_TYPE, TYPE_CLICKABLE)
+    wr32(copy + ITEM_X, x)
+    wr32(copy + ITEM_Y, y)
+    wr32(copy + ITEM_WIDTH, S.width)
+    wr32(copy + ITEM_HEIGHT, S.height)
+    wr32(copy + ITEM_TEXT, 0)
+    wr16(copy + ITEM_CONTROL, -1)
+    wr16(copy + ITEM_HIDDEN, 1)
+    wr32(copy + ITEM_ACTION, C.luaPad(function()
+      core.writeByte(flag, 1)
+      for q = 0, K.PLAYERS do wr32(flags + q * 4, p == 0 and 0 or -1) end   -- as the editor's own
+      wr32(flags + p * 4, 1)
+      wr32(player, p)
+    end, "a player shield"))
+    wr32(copy + ITEM_RENDER_TYPE, RENDER_SIMPLE)
+    wr32(copy + ITEM_RENDER, C.luaPad(function()
+      local gm, picture
+      if p ~= 0 then
+        local index = shields[p]
+        if index == nil then return end
+        local entry = G.buttonImages + index * IMAGE_SIZE
+        gm = rd32(entry)
+        picture = rd32(entry + 4) + (rd32(player) == p and P.chosen or 0)
+        if spriteBox(gm, picture) == nil then return end
+      end
+      -- Above the panel's top edge, so drawn on the map surface (the panel's own one ends at its
+      -- edge), like the unit display crests.
+      local l = rd32(B.menu + MENU_X) + rd32(G.cameraX) + x
+      local t = rd32(B.menu + MENU_Y) + rd32(G.cameraY) + y
+      if not drawnOnce[p] then
+        drawnOnce[p] = true
+        log(INFO, string.format("%s: player %d shield drawn at %d, %d", layout.MODULE_NAME, p, l, t))
+      end
+      local target = rd32(G.pencil + layout.PENCIL_TARGET)
+      wr32(G.pencil + layout.PENCIL_TARGET, layout.MAP_LAYER)
+      local textures = G.textures
+      local mode = rd32(textures + layout.TEXTURES_MODE)
+      wr32(textures + layout.TEXTURES_MODE, layout.MAP_LAYER)
+      if p == 0 then
+        blit(rd32(player) == 0 and zero.chosen or zero.normal, l, t)
+      else
+        renderGM(textures, gm, picture, l, t)
+      end
+      wr32(textures + layout.TEXTURES_MODE, mode)
+      wr32(G.pencil + layout.PENCIL_TARGET, target)
+    end, "a player shield"))
+    M.guarded[#M.guarded + 1] = copy
+    M.guarded[#M.guarded + 1] = 0
+  end
+  local shownOnce = false
+  local rect = C.takeRect(M.data)          -- clicks on the shields do not reach the map
+  local function placeShields(on)
+    on = on and rd8(flag) ~= 0
+    -- in games the panel is only redrawn when something on it changes; while the shields are
+    -- open it is redrawn every frame (the stub of "menu always kept up to date")
+    core.writeByte(C.panelRedraw, on and 1 or 0)
+    if on then
+      C.markRect(rect, S.x, S.y, (S.columns - 1) * S.stepX + S.width, S.stepY + S.height)
+    else
+      C.markRect(rect, 0, 0, 0, 0)
+    end
+    if on and not shownOnce then
+      shownOnce = true
+      log(INFO, string.format("%s: %d player shields opened above the minimap", layout.MODULE_NAME, #copies + 1))
+    end
+    local show = on and 0 or 1
+    for p = 0, K.PLAYERS do wr16(copies[p] + ITEM_HIDDEN, show) end
+  end
+  -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
+  -- and its tab, and the item chosen to place (ucp3.log, to see where a click gets stuck).
+  local chosenItem = rd32(scan(K.AOB_CHOSEN_ITEM, "the chosen build item") + 2)
+  local last, lastPlayer = "", nil
+  -- 56: a player without keep and granary (player 0 too) leaves the build menu on its "place your
+  -- keep" tab, where every category is grey; switching to a player who has both opens the first
+  -- category the way its button does (`mov [category],esi / call setMenuView(this, 14, 0)`).
+  local view = scan(K.AOB_OPEN_CATEGORY, "the build category buttons")
+  local V = K.OPEN_CATEGORY
+  local menuThis, category = rd32(view + V.this), rd32(view + V.category)
+  local setMenuView = core.exposeCode(view + V.call + 5 + signed(rd32(view + V.call + 1)), 3, 1)
+  local function leaveKeepTab()
+    local now = rd32(player)
+    if now == lastPlayer then return end
+    lastPlayer = now
+    if now ~= 0 and rd32(G.activeTab - K.MENU_VIEW_BEFORE_TAB) == K.BUILD_VIEW
+        and rd32(G.activeTab) == K.KEEP_FIRST_TAB then
+      wr32(category, K.FIRST_CATEGORY)
+      setMenuView(menuThis, K.BUILD_VIEW, 0)
+    end
+  end
+  local function report()
+    local now = string.format("player %d, menu %d, tab %d, chosen item %d", rd32(player),
+      rd32(G.activeTab - K.MENU_VIEW_BEFORE_TAB), rd32(G.activeTab), signed(rd32(chosenItem)))
+    if now ~= last then
+      last = now
+      log(INFO, layout.MODULE_NAME .. ": in game: " .. now)
+    end
+  end
   wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
   wr32(tick + ITEM_ACTION, C.luaPad(function()
     local on = shown()
+    placeShields(on)
+    if on and leaveKeepTab ~= nil then
+      local ok, problem = pcall(leaveKeepTab)
+      if not ok then
+        leaveKeepTab = nil
+        log(WARNING, layout.MODULE_NAME .. ": leaving the keep tab stopped: " .. tostring(problem))
+      end
+    end
+    if on and report ~= nil then
+      local ok, problem = pcall(report)
+      if not ok then
+        report = nil
+        log(WARNING, layout.MODULE_NAME .. ": in-game click log stopped: " .. tostring(problem))
+      end
+    end
     wr16(toggle + ITEM_HIDDEN, on and 0 or 1)
     if not on and rd32(modes.editor) ~= K.MAP_EDITOR then core.writeByte(flag, 0) end
   end, "the Select Player toggle"))
 
   wr32(toggle + ITEM_TYPE, TYPE_CLICKABLE)
-  wr32(toggle + ITEM_X, P.x)
-  wr32(toggle + ITEM_Y, P.y)
-  wr32(toggle + ITEM_WIDTH, P.width)
-  wr32(toggle + ITEM_HEIGHT, P.height)
+  local scribe = K.SCRIBE_TOGGLE
+  wr32(toggle + ITEM_X, scribe.x)
+  wr32(toggle + ITEM_Y, scribe.y)
+  wr32(toggle + ITEM_WIDTH, scribe.width)
+  wr32(toggle + ITEM_HEIGHT, scribe.height)
   wr32(toggle + ITEM_ACTION, core.allocateAssembly(templates.flip, { FLAG = flag }))
   wr32(toggle + ITEM_TEXT, 0)
   wr16(toggle + ITEM_CONTROL, -1)
   wr16(toggle + ITEM_HIDDEN, 1)
-  wr32(toggle + ITEM_RENDER_TYPE, RENDER_SIMPLE)
-  wr32(toggle + ITEM_RENDER, C.luaPad(function()
-    if not shown() then return end
-    local index = shields[rd32(player)]
-    if index == nil then return end
-    local entry = G.buttonImages + index * IMAGE_SIZE
-    local gm = rd32(entry)
-    local picture = rd32(entry + 4) + (rd8(flag) ~= 0 and P.chosen or 0)
-    local box = spriteBox(gm, picture)
-    if box == nil then return end
-    local l = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + P.x
-    local t = rd32(B.menu + MENU_Y) + P.y
-    wr32(G.drawMode, 0)
-    renderGM(G.textures, gm, picture, l, t)
-  end, "the Select Player toggle"))
+  wr32(toggle + ITEM_RENDER_TYPE, layout.RENDER_NONE)   -- the scribe himself is the button
+  wr32(toggle + ITEM_RENDER, 0)
   M.guarded[#M.guarded + 1] = toggle
   M.guarded[#M.guarded + 1] = 0
 end
