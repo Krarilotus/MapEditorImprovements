@@ -328,7 +328,7 @@ K.ENGINEERS_GUILD, K.TUNNELERS_GUILD = 88, 89
 K.TUNNEL_COMMAND, K.TUNNEL_LABEL = 57, "Tunnel"
 K.TUNNEL_WHEN = { [89] = true, [57] = true }
 K.TENTS = { 190, 191, 192, 193, 194, 358 }
-K.TENTS_SHIFT = -145
+K.TENTS_SHIFT = -65
 K.TENTS_WHEN = { [88] = true, [190] = true, [191] = true, [192] = true, [193] = true, [194] = true, [358] = true }
 K.STATUES = { { 320, 313, "2x2" }, { 321, 318, "2x2" }, { 322, 318, "1x1" } }   -- command, picture of, label
 K.FIRST_RUIN = 248
