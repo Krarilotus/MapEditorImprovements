@@ -328,7 +328,7 @@ K.ENGINEERS_GUILD, K.TUNNELERS_GUILD = 88, 89
 K.TUNNEL_COMMAND, K.TUNNEL_LABEL = 57, "Tunnel"
 K.TUNNEL_WHEN = { [89] = true, [57] = true }
 K.TENTS = { 190, 191, 192, 193, 194, 358 }
-K.TENTS_SHIFT = -65
+K.TENTS_SHIFT = -82
 K.TENTS_WHEN = { [88] = true, [190] = true, [191] = true, [192] = true, [193] = true, [194] = true, [358] = true }
 K.STATUES = { { 320, 313, "2x2" }, { 321, 318, "2x2" }, { 322, 318, "1x1" } }   -- command, picture of, label
 K.FIRST_RUIN = 248
@@ -384,6 +384,8 @@ K.PANEL_SHIFT = { [11] = -150, [12] = -100, [13] = -50, [15] = -100, [30] = -100
 -- The felled tree panel sits higher: at its right end it reaches the menu's two tab buttons (y 410).
 -- Its frame's last row is PANEL_BOTTOM + PANEL_GAP - lift (446 - lift), so 37 ends it at y 409.
 K.FELLED_PANEL_LIFT = 37
+-- The rock panel ends above the rock counter (top at y 396), so 55 ends it at y 391.
+K.ROCK_PANEL_LIFT = 55
 -- The row kept free above the game's description line (editor/lane.lua): a check box row with its
 -- padding, where controls that belong to the description go.
 K.DESCRIPTION_ROW = K.CHECK_BOX_SIZE + 12

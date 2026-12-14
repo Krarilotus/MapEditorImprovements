@@ -210,7 +210,7 @@ local function makeRockEntries(G, O, data, panel, rockPicture)
       lock = 0
     end
     local rotation = rd32(G.tileMap + K.TILE_MAP.rotation)
-    local list = {}
+    local list = { lift = K.ROCK_PANEL_LIFT }
     for v = 0, K.ROCK_VARIANTS - 1 do
       local base = rd32(G.rockBases + (size * K.ROCK_VARIANTS + v) * 4)
       local picture = rockPicture(size + 1, base, rotation)
